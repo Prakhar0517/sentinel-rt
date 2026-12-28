@@ -1,0 +1,22 @@
+[package]
+name = "sentinel-nmap"
+description = "Nmap port and service discovery for Sentinel-RT, runnable only with a permit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+roxmltree = "0.21.3"
+sentinel-governance = { path = "../governance" }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.24"
+
+[dev-dependencies]
+serde_json = "1.0.157"
+tempfile = "3.27.0"

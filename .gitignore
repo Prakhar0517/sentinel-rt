@@ -1,0 +1,7 @@
+/target
+/built
+/dist
+*.key
+*.mcpb
+CLAUDE.local.md
+.claude/settings.local.json

@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "sentinel-rt",
+  "display_name": "Sentinel-RT",
+  "version": "0.1.0",
+  "description": "Port scans of systems you own. Claude plans and explains; a scope you signed decides.",
+  "long_description": "Ask Claude what is listening on your computer, home network or servers. Claude drafts a scope, you sign it in your own terminal, and Nmap runs only inside it. An emergency stop ends everything at once, and every decision goes into a tamper-evident log.\n\nYou also need [Nmap](https://nmap.org/download). Scan only systems you own or have written permission to test.",
+  "author": { "name": "Prakhar0517", "url": "https://github.com/Prakhar0517" },
+  "repository": { "type": "git", "url": "https://github.com/Prakhar0517/sentinel-rt" },
+  "homepage": "https://github.com/Prakhar0517/sentinel-rt",
+  "documentation": "https://github.com/Prakhar0517/sentinel-rt#readme",
+  "support": "https://github.com/Prakhar0517/sentinel-rt/issues",
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": ["security", "nmap", "port scan", "network", "authorization"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/sentinel.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/sentinel-linux",
+      "args": ["mcp"],
+      "platform_overrides": {
+        "win32": { "command": "${__dirname}/server/sentinel.exe" },
+        "darwin": { "command": "${__dirname}/server/sentinel-macos" }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "sentinel_rt_status",
+      "description": "Check that scanning is ready, and list assessments"
+    },
+    {
+      "name": "sentinel_rt_draft_scope",
+      "description": "Write a scope for the user to sign: whose systems, which addresses, when and how fast"
+    },
+    {
+      "name": "sentinel_rt_start_scan",
+      "description": "Scan an address in a signed scope for open ports"
+    },
+    {
+      "name": "sentinel_rt_scan_result",
+      "description": "Wait for a scan and read its open ports"
+    },
+    {
+      "name": "sentinel_rt_stop",
+      "description": "EMERGENCY STOP: end running scans and block new ones"
+    },
+    {
+      "name": "sentinel_rt_audit_log",
+      "description": "Read the tamper-evident log of decisions and scans, and check that it is intact"
+    }
+  ],
+  "compatibility": { "platforms": ["win32", "darwin", "linux"] }
+}

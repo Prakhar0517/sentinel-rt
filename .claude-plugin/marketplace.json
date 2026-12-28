@@ -1,0 +1,15 @@
+{
+  "name": "prakhar-security",
+  "description": "Security checks Claude can only run within a scope you signed",
+  "owner": {
+    "name": "Prakhar0517",
+    "url": "https://github.com/Prakhar0517"
+  },
+  "plugins": [
+    {
+      "name": "sentinel-rt",
+      "source": "./plugins/sentinel-rt",
+      "description": "Port scans of systems you own. Claude plans, explains and reports; a scope you signed decides."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "sentinel-rt",
+  "displayName": "Sentinel-RT",
+  "version": "0.1.0",
+  "description": "Port scans of systems you own. Claude plans, explains and reports; a scope you signed decides.",
+  "author": {
+    "name": "Prakhar0517",
+    "url": "https://github.com/Prakhar0517"
+  },
+  "homepage": "https://github.com/Prakhar0517/sentinel-rt",
+  "repository": "https://github.com/Prakhar0517/sentinel-rt",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "nmap",
+    "port scan",
+    "azure",
+    "ddos",
+    "detection"
+  ],
+  "icon": "./icon.png",
+  "mcpServers": "https://github.com/Prakhar0517/sentinel-rt/releases/download/v0.1.0/sentinel-rt.mcpb"
+}

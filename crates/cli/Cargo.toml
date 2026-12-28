@@ -1,0 +1,31 @@
+[package]
+name = "sentinel-cli"
+description = "Operator command line for the Sentinel-RT governance core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sentinel"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+ctrlc = { version = "3.5.4", features = ["termination"] }
+jiff = "1.1.1"
+rmcp = { version = "3.17.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
+sentinel-governance = { path = "../governance" }
+sentinel-nmap = { version = "0.1.0", path = "../nmap" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.1", features = ["rt", "time", "sync"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

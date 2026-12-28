@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(cargo test *)",
+      "Bash(cargo clippy *)",
+      "Bash(cargo fmt *)",
+      "Bash(cargo check *)",
+      "PowerShell(cargo test *)",
+      "PowerShell(cargo clippy *)",
+      "PowerShell(cargo fmt *)",
+      "PowerShell(cargo check *)"
+    ],
+    "deny": [
+      "Read(*.key)",
+      "Read(~/.sentinel-rt/keys/**)",
+      "Edit(~/.sentinel-rt/**)",
+      "Bash(*sentinel* sign *)",
+      "Bash(*sentinel* approve *)",
+      "Bash(*sentinel* resume *)",
+      "Bash(cargo run * sign *)",
+      "Bash(cargo run * approve *)",
+      "Bash(cargo run * resume *)",
+      "PowerShell(*sentinel* sign *)",
+      "PowerShell(*sentinel* approve *)",
+      "PowerShell(*sentinel* resume *)",
+      "PowerShell(cargo run * sign *)",
+      "PowerShell(cargo run * approve *)",
+      "PowerShell(cargo run * resume *)"
+    ]
+  }
+}

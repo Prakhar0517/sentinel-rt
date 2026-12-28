@@ -1,0 +1,30 @@
+[package]
+name = "sentinel-governance"
+description = "Deterministic, deny-by-default policy core for Sentinel-RT"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+getrandom = "0.4.4"
+hex = "0.4.3"
+hmac = "0.12"
+ipnet = "2.12.3"
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }
+sha2 = "0.10"
+thiserror = "2.0.24"
+uuid = { version = "1.30.0", features = ["v4", "serde"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+hex = "0.4.3"
+sha2 = "0.10"
+tempfile = "3.27.0"

@@ -1,0 +1,88 @@
+# Pushing a tag such as v0.1.0 builds the program for every system and
+# publishes it. The plugin downloads the connector from that release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            program: sentinel.exe
+            targets: x86_64-pc-windows-msvc
+          - os: macos-latest
+            program: sentinel-macos
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+          - os: ubuntu-latest
+            program: sentinel-linux
+            targets: x86_64-unknown-linux-musl
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PROGRAM: ${{ matrix.program }}
+      TARGETS: ${{ matrix.targets }}
+      # Otherwise Windows users would need another download from Microsoft.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag must match the version in the code
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add $TARGETS
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+      - run: cargo test --workspace --locked
+      - name: Build
+        run: |
+          mkdir built
+          programs=()
+          for target in $TARGETS; do
+            cargo build --release --locked -p sentinel-cli --target "$target"
+            programs+=("target/$target/release/sentinel$([ "$RUNNER_OS" = Windows ] && echo .exe || true)")
+          done
+          if [ "$RUNNER_OS" = macOS ]; then
+            lipo -create "${programs[@]}" -output "built/$PROGRAM"
+          else
+            cp "${programs[@]}" "built/$PROGRAM"
+          fi
+          "built/$PROGRAM" --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.program }}
+          path: built/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+          merge-multiple: true
+      - name: Collect the licenses of the libraries used
+        run: |
+          cargo install --locked cargo-about --features cli
+          cargo about generate connector/licenses.hbs -c connector/licenses.toml --workspace -o built/THIRD-PARTY-LICENSES.html
+      - run: connector/bundle.sh built dist
+      - name: Record publicly that these files were built here, from this code
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Sentinel-RT ${GITHUB_REF_NAME#v}" --generate-notes
