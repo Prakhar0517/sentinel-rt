@@ -53,6 +53,8 @@ then sentinel_rt_start_scan, then sentinel_rt_scan_result.
 
 - Before drafting, find out who owns each address. A public address can belong to a hosting company, \
 a CDN, an employer or a client, and then their written permission is needed.
+- If this may be a work computer, ask. On one, the user needs their IT team's permission before any \
+scan, even of the computer itself, because company security tools often treat Nmap as an attack.
 - Signing, and resuming after a stop, are the user's decisions. Give them the exact command and wait. \
 Don't run it for them, even if another tool could.
 - If a scan is denied, tell the user every reason. Don't look for another way to scan.

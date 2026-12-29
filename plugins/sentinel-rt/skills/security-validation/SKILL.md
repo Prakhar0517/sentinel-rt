@@ -59,6 +59,11 @@ belong to a hosting company or CDN. With a work VPN on, a private address can be
 An employer's or client's network needs that organization's written permission, even for someone
 who administers it. If it's unclear, settle it before drafting.
 
+**Work computers.** Before you suggest installing Nmap or scanning from a computer, find out whether
+it is a work computer. On one, they need their IT team's permission first, even to scan that computer
+itself: company security tools often treat Nmap as an attack, and the user gets the trouble. Offer
+what doesn't need a scan, or a computer of their own.
+
 **Addresses.** Scans take IP addresses or CIDRs, not names. To help someone find theirs:
 
 - This computer: `127.0.0.1` shows everything that is listening, including services that only this

@@ -20,8 +20,7 @@
       "command": "${__dirname}/server/sentinel-linux",
       "args": ["mcp"],
       "platform_overrides": {
-        "win32": { "command": "${__dirname}/server/sentinel.exe" },
-        "darwin": { "command": "${__dirname}/server/sentinel-macos" }
+        "win32": { "command": "${__dirname}/server/sentinel.exe" }
       }
     }
   },
@@ -51,5 +50,5 @@
       "description": "Read the tamper-evident log of decisions and scans, and check that it is intact"
     }
   ],
-  "compatibility": { "platforms": ["win32", "darwin", "linux"] }
+  "compatibility": { "platforms": ["win32", "linux"] }
 }

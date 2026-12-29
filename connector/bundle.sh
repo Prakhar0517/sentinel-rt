@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Packs the program for every system into one connector file that installs with
-# a double-click, one download per system for the command line alone, and one for
-# the skill alone.
+# Packs the files of a release:
+#   sentinel-rt.plugin         the skill and the scanner, for Claude's "Upload plugin" page
+#   security-validation.skill  only the skill, for the same page: no program in it
+#   sentinel-rt.mcpb           only the scanner, for a double-click with the desktop app
+#   sentinel-*                 the command by itself, for each system
 #
 # Usage: connector/bundle.sh BUILT DIST
-#   BUILT holds sentinel.exe, sentinel-macos, sentinel-linux and THIRD-PARTY-LICENSES.html
+#   BUILT holds sentinel.exe, sentinel-linux and THIRD-PARTY-LICENSES.html
 #   DIST receives the files to publish
 set -euo pipefail
 
@@ -19,27 +21,35 @@ notices=("$here/../LICENSE" "$built/THIRD-PARTY-LICENSES.html")
 
 mkdir -p "$stage/bundle/server"
 cp "$here/manifest.json" "$here/icon.png" "${notices[@]}" "$stage/bundle/"
-cp "$built/sentinel.exe" "$built/sentinel-macos" "$built/sentinel-linux" "$stage/bundle/server/"
+cp "$built/sentinel.exe" "$built/sentinel-linux" "$stage/bundle/server/"
 # Moving files between build machines loses this, and then nothing would start.
 chmod 755 "$stage/bundle/server/"*
 npx --yes @anthropic-ai/mcpb@2.1.2 pack "$stage/bundle" "$dist/sentinel-rt.mcpb"
 
+# In the repository, the plugin names the release to download the scanner from.
+# This one carries it, so a single upload is enough.
+cp -r "$here/../plugins/sentinel-rt" "$stage/plugin"
+cp "$dist/sentinel-rt.mcpb" "$here/../LICENSE" "$stage/plugin/"
+manifest="$stage/plugin/.claude-plugin/plugin.json"
+sed -i 's|"mcpServers": "https://.*"|"mcpServers": "./sentinel-rt.mcpb"|' "$manifest"
+grep -q '"mcpServers": "./sentinel-rt.mcpb"' "$manifest"
+rm -f "$dist/sentinel-rt.plugin"
+(cd "$stage/plugin" && zip -qr "$dist/sentinel-rt.plugin" .)
+
+rm -f "$dist/security-validation.skill"
+(cd "$stage/plugin/skills" && zip -qr "$dist/security-validation.skill" security-validation)
+
 files=(LICENSE THIRD-PARTY-LICENSES.html)
-for system in windows macos linux; do
+for system in windows linux; do
   mkdir "$stage/$system"
   cp "${notices[@]}" "$stage/$system/"
 done
 cp "$built/sentinel.exe" "$stage/windows/"
-install -m 755 "$built/sentinel-macos" "$stage/macos/sentinel"
 install -m 755 "$built/sentinel-linux" "$stage/linux/sentinel"
+rm -f "$dist/sentinel-windows-x64.zip"
 (cd "$stage/windows" && zip -q "$dist/sentinel-windows-x64.zip" sentinel.exe "${files[@]}")
-tar -C "$stage/macos" -czf "$dist/sentinel-macos.tar.gz" sentinel "${files[@]}"
 tar -C "$stage/linux" -czf "$dist/sentinel-linux-x64.tar.gz" sentinel "${files[@]}"
 
-# For people who only want to upload the skill to claude.ai.
-rm -f "$dist/security-validation-skill.zip"
-(cd "$here/../plugins/sentinel-rt/skills" && zip -qr "$dist/security-validation-skill.zip" security-validation)
-
 cd "$dist"
-sha256sum -- *.mcpb *.zip *.tar.gz > SHA256SUMS.txt
+sha256sum -- *.plugin *.skill *.mcpb *.zip *.tar.gz > SHA256SUMS.txt
 cat SHA256SUMS.txt

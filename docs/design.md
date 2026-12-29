@@ -12,7 +12,8 @@ policy core that contains no AI and that the AI can't change.
 | Nmap adapter (`crates/nmap`) | Built. Tested with real Nmap on Linux, and with a stand-in on Windows. |
 | Command and connector (`crates/cli`) | Built. The connector was tried with the official Python client, the MCP Inspector and Claude Code. |
 | Skill and plugin (`plugins/sentinel-rt`) | Written. Installs in Claude Code. Its steps were walked through by hand. |
-| One-click file for the desktop app (`connector`) | Built. Not yet tried by many people. |
+| Files for uploading and installing (`connector`) | Built and checked by GitHub before each release. Not yet tried by many people. |
+| Mac | The code passes its tests there. Releases don't include it yet. |
 
 ## The parts, and why there are three
 
@@ -25,6 +26,11 @@ repeated that and added model keys, a server and a database.
 | **Skill** | The method: how to agree a scope, read results, check monitoring and write a report | Every Claude app |
 | **Connector** | The ability to scan. A local program that speaks the Model Context Protocol | The desktop app, Claude Code, and other AI apps |
 | **Plugin** | Installs both at once | Claude Code and Cowork. On the web and in desktop chat it brings the skill only. |
+
+The plugin comes in two forms. The one in this repository names the release to download the connector
+from, because a repository is no place for programs. The `.plugin` file of a release carries it, so
+that one upload is enough. The skill is also offered alone, for work computers: an uploaded plugin
+follows the account to every computer, and a program shouldn't arrive on one uninvited.
 
 **Why the connector is local, not a web address.** A scanner has to run next to the network it
 scans. One hosted on the internet couldn't see a home network, and would let strangers aim it at
@@ -115,12 +121,13 @@ core enforces this and it is tested, but no tool needs it yet.
 
 ## Next
 
-1. A baseline web application scan with OWASP ZAP, with the name resolved once and pinned.
-2. A load test of one's own endpoint with k6, from one origin, that stops at set thresholds.
-3. OpenVAS or Nessus results, matched to CVEs.
-4. Atomic Red Team, for detection checks beyond port scans.
-5. A client for contracted DDoS-simulation providers. Its mock returns labeled synthetic data.
-6. A listing in Anthropic's plugin directory. It doesn't accept a plugin that downloads its
+1. Mac builds.
+2. A baseline web application scan with OWASP ZAP, with the name resolved once and pinned.
+3. A load test of one's own endpoint with k6, from one origin, that stops at set thresholds.
+4. OpenVAS or Nessus results, matched to CVEs.
+5. Atomic Red Team, for detection checks beyond port scans.
+6. A client for contracted DDoS-simulation providers. Its mock returns labeled synthetic data.
+7. A listing in Anthropic's plugin directory. It doesn't accept a plugin that downloads its
    connector, so the skill would be listed by itself and point to the release for the scanner.
 
 Not planned, ever: a tool that generates heavy or distributed traffic, or one that reaches a target

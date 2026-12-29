@@ -29,7 +29,7 @@ flowchart TB
 > [!IMPORTANT]
 > Scan only systems you own or have written permission to test. Being able to reach a machine isn't
 > permission to scan it, and scanning without permission can be illegal. Your employer's and your
-> clients' networks need that organization's permission, even if you manage them.
+> clients' computers and networks need that organization's permission, even if you manage them.
 
 *This is the first release. If a step doesn't match what you see, please
 [open an issue](https://github.com/Prakhar0517/sentinel-rt/issues).*
@@ -66,89 +66,92 @@ your own plan.
 | Explain and compare results | ✅ | ✅ | ✅ |
 | Review Microsoft Sentinel, Defender, DDoS and WAF | ✅ You run the queries it gives you | ✅ You run the queries it gives you | ✅ It can run them if you use the Azure command line |
 | Write a report | ✅ | ✅ | ✅ |
-| You need | Only Claude | Nmap | Nmap |
+| You need | The skill | The plugin, the connector and Nmap | The plugin and Nmap |
 
 Claude on the web can't scan by itself, because the scanner has to run on your own computer, next to
-your own network. If you want Claude to do the scanning, set up the desktop app or Claude Code. With
-the desktop app set up and open, chats on your phone may be able to use its scanner too. That depends
-on your plan and settings.
+your own network. If you want Claude to do the scanning, use the desktop app or Claude Code. With the
+desktop app set up and open, chats on your phone may be able to use its scanner too. That depends on
+your plan and settings.
 
 ## Set up
 
-Choose one: [the web](#a-claude-on-the-web), [the desktop app](#b-claude-desktop-app),
-[Claude Code](#c-claude-code), [another AI app](#d-another-ai-app) or
-[only the command](#e-only-the-command).
+Scanning works on **Windows** and **Linux** (x64). On a Mac, everything else works today, and scanning
+is planned for the next release.
 
-### A. Claude on the web
+> [!WARNING]
+> **On a work computer, ask your IT team before you install Nmap or scan anything, even that computer
+> itself.** Company security tools often treat Nmap as an attack tool. The skill by itself is safe to
+> add: it is only text.
 
-*About 2 minutes. Gives you planning, explanations, reviews and reports.*
+### 1. Upload it to Claude
 
-1. Sign in at [claude.ai](https://claude.ai). In **Settings → Capabilities**, check that **Code
-   execution and file creation** is on. It may be called **Create and edit files**. Skills need it.
-2. Open **Plugins** in the sidebar, or go to [claude.ai/plugins](https://claude.ai/plugins).
-3. Select **Add**, then **Add marketplace**. Enter `Prakhar0517/sentinel-rt`.
-4. Find **Sentinel-RT** under **Discover**, open it and select **Add**.
-5. Start a new chat and ask: *Help me plan a port scan of my home network.*
+*About 2 minutes. No terminal needed.*
+
+1. Download one of these files:
+
+   | File | What is in it | Choose it for |
+   | --- | --- | --- |
+   | [`sentinel-rt.plugin`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt.plugin) | The skill and the scanner | Your own PC |
+   | [`security-validation.skill`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/security-validation.skill) | Only the skill. No program | A work computer, a Mac, or if you only want advice and reports |
+
+2. In Claude, on the web or in the desktop app, open **Plugins** in the sidebar. If you see
+   **Customize** there instead, Plugins is a tab inside it.
+3. Select **Add**, then **Upload plugin**. Browse to the file and select **Upload**.
+4. It is now in your list, and its skill is ready to use. Start a new chat and ask: *Help me plan a
+   port scan of my home network.*
 
 To choose the skill yourself, type `/` in the message box and pick **security-validation**.
 
-- **On your phone:** what you add is saved to your account, so after these steps it also works in the
-  Claude app. Add it on the web first. The Android app has no Plugins page.
-- **Still see Customize in the sidebar?** Plugins is a tab inside it.
-- **On a work account?** An admin may have to allow marketplaces or plugins first.
-- **Prefer to upload a file?** Download `security-validation-skill.zip` from the
-  [latest release](https://github.com/Prakhar0517/sentinel-rt/releases/latest). In step 3, select
-  **Upload plugin** instead.
+- **It is saved to your account, not to one computer.** So it also works in the Claude app on your
+  phone. It also means that the plugin brings its scanner to every computer where you use Claude Code
+  or Cowork with that account. If one of them is a work computer, upload the skill instead, and add
+  the scanner [only where you want it](#2-let-claude-scan).
+- **Claude doesn't use it?** Skills need **Code execution and file creation**, in **Settings →
+  Capabilities**. It may be called **Create and edit files**.
+- **On a work account?** An admin may have to allow uploads first.
+- **Want updates to come by themselves?** Instead of uploading, select **Add marketplace**, enter
+  `Prakhar0517/sentinel-rt`, open **Sentinel-RT** under **Discover** and select **Add**.
 
-To scan as well, set up [the desktop app](#b-claude-desktop-app), or
-[run the scan yourself](#scan-yourself-and-let-claude-on-the-web-explain-it) and attach the results.
+That is all you need for plans, explanations, reviews and reports. To get results without going
+further, [run the scan yourself](#scan-yourself-and-let-claude-on-the-web-explain-it) and attach them.
 
-### B. Claude desktop app
+### 2. Let Claude scan
 
-*About 10 minutes. Gives you everything, on Windows and Mac.*
+*About 5 minutes more, on your own PC. The scanner has to run there, next to your own network.*
 
-1. **Install Nmap.** Download the installer for your system from
-   [nmap.org/download](https://nmap.org/download) and keep the default options.
-2. **Add the skill.** In the app, follow steps 1 to 4 for [the web](#a-claude-on-the-web). If you
-   did that already with the same account, it is there.
-3. **Install the scanner.** Download
-   [`sentinel-rt.mcpb`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt.mcpb)
-   and double-click it. Claude shows what it can do. Select **Install**.
-   If nothing opens, go to **Settings → Desktop app**, select **Manage** next to **Extensions**, and
-   drag the file onto that page.
-4. **Check it.** Start a new chat and ask: *Is Sentinel-RT ready?* Claude should tell you the Nmap
-   version and that no emergency stop is on. The first time it uses a tool, the app asks you to
-   allow it.
+1. **Install Nmap** from [nmap.org/download](https://nmap.org/download). Keep the default options.
+2. **Add the scanner** where you talk to Claude:
+
+   | Where | What to do |
+   | --- | --- |
+   | Chat in the desktop app | Download [`sentinel-rt.mcpb`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt.mcpb), double-click it and select **Install**. |
+   | Cowork in the desktop app | The plugin already has it. It works in tasks that run on your computer. |
+   | Claude Code | The plugin already has it. Start a new session and type `/reload-plugins` once. |
+
+   If double-clicking doesn't open Claude, go to **Settings → Desktop app**, select **Manage** next to
+   **Extensions**, and drag the file onto that page.
+3. **Check it.** Ask: *Is Sentinel-RT ready?* Claude should tell you the Nmap version and that no
+   emergency stop is on. The first time it uses a tool, the app asks you to allow it.
 
 Then do [your first scan](#your-first-scan-step-by-step).
 
-*Why two parts?* The skill teaches Claude how to do the job well. The scanner is the program that
-does it, and it has to run on your computer.
+### Other ways to install
 
-### C. Claude Code
+#### Claude Code, from the terminal
 
-*About 5 minutes. Gives you everything, on Windows, Mac and Linux (x64).*
+This brings the skill and the scanner:
 
-1. Install Nmap from [nmap.org/download](https://nmap.org/download), or with your package manager.
-2. Add the plugin. It brings the skill and the scanner:
+```
+claude plugin marketplace add Prakhar0517/sentinel-rt
+claude plugin install sentinel-rt@prakhar-security
+```
 
-   ```
-   claude plugin marketplace add Prakhar0517/sentinel-rt
-   claude plugin install sentinel-rt@prakhar-security
-   ```
+Then start `claude` in any folder. To call the skill yourself, type `/sentinel-rt:security-validation`.
 
-3. Start `claude` in any folder and ask: *Scan my own PC and tell me what's listening.*
-
-To call the skill yourself, type `/sentinel-rt:security-validation`. If you added Sentinel-RT on the web
-with the same account, Claude Code gets it by itself the next time you start it.
-
-**Cowork** in the desktop app uses the same plugin, added as in [step 2 for the desktop app](#b-claude-desktop-app).
-Its scanner works in tasks that run on your computer.
-
-### D. Another AI app
+#### Another AI app
 
 The scanner is a standard [MCP](https://modelcontextprotocol.io) server, so other apps that support
-MCP can use it. First [install the command](#e-only-the-command). Then add this to the app's MCP
+MCP can use it. First [install the command](#only-the-command). Then add this to the app's MCP
 settings, with the full path to the program:
 
 ```json
@@ -162,7 +165,7 @@ settings, with the full path to the program:
 }
 ```
 
-### E. Only the command
+#### Only the command
 
 *For people who use Claude on the web, another AI app, or no AI at all.* Install
 [Nmap](https://nmap.org/download) too.
@@ -177,26 +180,20 @@ Invoke-WebRequest "https://github.com/Prakhar0517/sentinel-rt/releases/latest/do
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\Sentinel-RT", "User")
 ```
 
-**Mac:**
-
-```sh
-mkdir -p ~/.local/bin && curl -fsSL https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-macos.tar.gz | tar xz -C ~/.local/bin sentinel
-```
-
 **Linux (x64):**
 
 ```sh
 mkdir -p ~/.local/bin && curl -fsSL https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-linux-x64.tar.gz | tar xz -C ~/.local/bin sentinel
 ```
 
-Open a new terminal and run `sentinel --version`. On Mac and Linux, `~/.local/bin` has to be on your
-PATH. With [Rust](https://rustup.rs) installed, this works on any system instead, including Linux on Arm:
+Open a new terminal and run `sentinel --version`. On Linux, `~/.local/bin` has to be on your PATH.
+With [Rust](https://rustup.rs) installed, this works on any system instead, including a Mac:
 `cargo install --git https://github.com/Prakhar0517/sentinel-rt sentinel-cli`
 
 ## Your first scan, step by step
 
-This is the desktop app. Claude Code works the same way. Start with your own computer: it is the
-safest thing to scan.
+This is the desktop app. Claude Code works the same way. Start with a computer of your own, not a work
+computer: it is the safest thing to scan.
 
 **1. Ask.**
 
@@ -207,8 +204,7 @@ long and how fast. `127.0.0.1` always means "this computer".
 
 **3. Sign it.** Claude gives you a command. Open a terminal, paste it and press Enter.
 
-- Windows: press **Start**, type `PowerShell` and press Enter. Use PowerShell, not Command Prompt.
-- Mac: press **Command + Space**, type `Terminal` and press Enter.
+On Windows, press **Start**, type `PowerShell` and press Enter. Use PowerShell, not Command Prompt.
 
 You see the same scope again, this time from the program that enforces it:
 
@@ -244,7 +240,7 @@ an emergency stop nothing can scan until you allow it again, with a command that
 
 ### Scan yourself, and let Claude on the web explain it
 
-1. [Install the command](#e-only-the-command) and Nmap.
+1. [Install the command](#only-the-command) and Nmap.
 2. Run these three commands. Use your own name and address:
 
    ```
@@ -260,8 +256,8 @@ an emergency stop nothing can scan until you allow it again, with a command that
 
 ### Your home network
 
-1. Find your network's address. On Windows run `ipconfig` and look for **IPv4 Address**. On a Mac run
-   `ipconfig getifaddr en0`. If it is 192.168.1.23, your network is usually 192.168.1.0/24.
+1. Find your network's address. On Windows run `ipconfig` and look for **IPv4 Address**. On Linux run
+   `ip -4 addr`. If it is 192.168.1.23, your network is usually 192.168.1.0/24.
 2. Turn off any work VPN, so you don't scan your employer by accident.
 3. Ask: *Scan my home network, 192.168.1.0/24. I own everything on it. What is each device, and is
    anything exposed that shouldn't be?*
@@ -368,7 +364,7 @@ stopped early.
 | You see | Do this |
 | --- | --- |
 | *Nmap wasn't found on this computer* | Install it from [nmap.org/download](https://nmap.org/download). If it still isn't found, quit the app fully and open it again. |
-| Claude talks about scanning but doesn't scan | It has the skill but not the scanner. In the desktop app, do [step 3](#b-claude-desktop-app), then check in the chat's **+** menu that Sentinel-RT is switched on. On the web this is expected. |
+| Claude talks about scanning but doesn't scan | It has the skill but not the scanner. Do [step 2](#2-let-claude-scan), then check in the chat's **+** menu that Sentinel-RT is switched on. On the web this is expected. |
 | Claude says it can't reach your computer | Keep the desktop app open. In **Settings → Desktop app**, turn on **Allow Claude access to this computer**, if it is there. |
 | The sign command isn't recognized on Windows | Use PowerShell, not Command Prompt, and copy the whole line, including any `&` at the start. |
 | *needs a person at a terminal* | The command was run by a tool. Open a terminal and run it yourself. |
@@ -389,11 +385,11 @@ Every release is built by GitHub from the code in this repository, and GitHub ke
 of that. With the [GitHub CLI](https://cli.github.com):
 
 ```
-gh attestation verify sentinel-rt.mcpb --repo Prakhar0517/sentinel-rt
+gh attestation verify sentinel-rt.plugin --repo Prakhar0517/sentinel-rt
 ```
 
 Or compare the file's fingerprint with `SHA256SUMS.txt` in the same release. In PowerShell:
-`Get-FileHash sentinel-rt.mcpb`
+`Get-FileHash sentinel-rt.plugin`
 
 ## Questions
 
@@ -423,10 +419,10 @@ Claude can tell you what is *possible* from that, but a version number alone nev
 
 ## Update or remove
 
-**Update.** On the **Plugins** page, select **Check for updates** on the `prakhar-security` marketplace,
-or turn on **Sync automatically** there. For the desktop scanner, download the new `sentinel-rt.mcpb`
-and install it over the old one. In Claude Code, run
-`claude plugin marketplace update prakhar-security`, then
+**Update.** If you uploaded a file, remove it on the **Plugins** page and upload the new one. If you
+added the marketplace, select **Check for updates** on `prakhar-security`, or turn on **Sync
+automatically** there. For the desktop app's scanner, install the new `sentinel-rt.mcpb` over the old
+one. In Claude Code, run `claude plugin marketplace update prakhar-security`, then
 `claude plugin update sentinel-rt@prakhar-security`.
 
 **Remove.** Open Sentinel-RT on the **Plugins** page and choose **Remove** from its menu. In the desktop
