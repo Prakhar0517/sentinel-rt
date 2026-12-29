@@ -80,6 +80,19 @@ jobs:
           cargo install --locked cargo-about --features cli
           cargo about generate connector/licenses.hbs -c connector/licenses.toml --workspace -o built/THIRD-PARTY-LICENSES.html
       - run: connector/bundle.sh built dist
+      - name: The packaged files must work
+        env:
+          HELLO: >-
+            {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",
+            "capabilities":{},"clientInfo":{"name":"try","version":"1"}}}
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          mkdir try
+          unzip -q dist/sentinel-rt.mcpb -d try
+          tar -xzf dist/sentinel-linux-x64.tar.gz -C try
+          ls -l try try/server
+          try/sentinel --version
+          echo "$HELLO" | try/server/sentinel-linux mcp | grep '"name":"sentinel-rt"'
       - name: Keep the files, to try them before publishing
         if: ${{ !inputs.publish }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
