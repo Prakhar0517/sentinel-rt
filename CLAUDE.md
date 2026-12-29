@@ -51,5 +51,6 @@ telemetry side and leave a documented interface for the contracted provider.
 1. Change the version in `Cargo.toml`, `connector/manifest.json` and the plugin's
    `plugin.json`, where it is also in the download address. A test checks that they agree.
 2. Push to `main` and wait for CI.
-3. Push a tag such as `v0.1.0`. GitHub builds every system and publishes the release. Until
-   it is there, the plugin has no scanner.
+3. On GitHub, open **Actions**, then **Release**, and select **Run workflow**. First leave the
+   box for publishing off, and try the files it builds. Then run it again with the box on.
+   Until the release is there, the plugin has no scanner.
