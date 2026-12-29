@@ -33,3 +33,14 @@ fn every_download_link_names_a_released_file() {
         assert!(bundle.contains(&format!("$dist/{file}\"")), "the release has no {file}");
     }
 }
+
+/// GitHub shows every line break in release notes, unlike in a README.
+#[test]
+fn a_paragraph_in_the_release_notes_is_one_line() {
+    let notes: Vec<_> = include_str!("../../../connector/release-notes.md").lines().collect();
+    for pair in notes.windows(2) {
+        let starts_something =
+            pair[1].is_empty() || pair[1].starts_with("| ") || pair[1].starts_with("- ");
+        assert!(pair[0].is_empty() || starts_something, "cut in the middle: {}", pair[1]);
+    }
+}
