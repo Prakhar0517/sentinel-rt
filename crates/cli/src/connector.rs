@@ -588,8 +588,9 @@ impl Desk {
             Err(e) => format!("PROBLEM, so scans are blocked: {e}"),
         };
         let next_step = if nmap.is_none() {
-            "Ask the user to install Nmap from https://nmap.org/download, and to restart this app \
-             if it still isn't found."
+            "Nmap is missing. First ask whether this is a work computer: on one, the user needs \
+             their IT team's permission before installing Nmap or scanning. Then they install it \
+             from https://nmap.org/download, and restart this app if it still isn't found."
                 .into()
         } else if emergency_stop {
             format!("Scans are blocked until the user runs this: {}", self.command(&["resume"])?)

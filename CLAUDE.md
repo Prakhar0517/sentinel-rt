@@ -9,6 +9,8 @@ limits and roadmap: `docs/design.md`.
 
 - Test: `cargo test --workspace`
 - Test with the real Nmap and PowerShell: `cargo test --workspace -- --include-ignored`
+- Use it on Windows like a person, typing included:
+  `python crates/cli/tests/windows/by_hand.py target/debug/sentinel.exe`
 - Lint: `cargo clippy --workspace --all-targets -- -D warnings`
 - Format: `cargo fmt`
 - Prove the tests: `cargo mutants -p sentinel-governance -p sentinel-nmap`
@@ -49,7 +51,8 @@ telemetry side and leave a documented interface for the contracted provider.
 ## Releasing
 
 1. Change the version in `Cargo.toml`, `connector/manifest.json` and the plugin's
-   `plugin.json`, where it is also in the download address. A test checks that they agree.
+   `plugin.json`, where it is also in the download address. Describe what is new in
+   `connector/release-notes.md`. A test checks that they agree.
 2. Push to `main` and wait for CI.
 3. On GitHub, open **Actions**, then **Release**, and select **Run workflow**. First leave the
    box for publishing off, and try the files it builds. Then run it again with the box on.

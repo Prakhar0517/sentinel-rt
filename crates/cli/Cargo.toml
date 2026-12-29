@@ -22,7 +22,7 @@ ctrlc = { version = "3.5.4", features = ["termination"] }
 jiff = "1.1.1"
 rmcp = { version = "3.17.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
 sentinel-governance = { path = "../governance" }
-sentinel-nmap = { version = "0.1.0", path = "../nmap" }
+sentinel-nmap = { path = "../nmap" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tokio = { version = "1.55.1", features = ["rt", "time", "sync"] }

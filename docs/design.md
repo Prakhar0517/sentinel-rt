@@ -9,8 +9,8 @@ policy core that contains no AI and that the AI can't change.
 | Part | State |
 | --- | --- |
 | Policy core (`crates/governance`) | Built. Tested on Linux and Windows, with mutation testing. |
-| Nmap adapter (`crates/nmap`) | Built. Tested with real Nmap on Linux, and with a stand-in on Windows. |
-| Command and connector (`crates/cli`) | Built. The connector was tried with the official Python client, the MCP Inspector and Claude Code. |
+| Nmap adapter (`crates/nmap`) | Built. Tested with the real Nmap on Linux and Windows. |
+| Command and connector (`crates/cli`) | Built. The connector was tried with the official Python client, the MCP Inspector, Claude Code and the desktop app on Windows. Signing by hand is tested on Linux and Windows. |
 | Skill and plugin (`plugins/sentinel-rt`) | Written. Installs in Claude Code. Its steps were walked through by hand. |
 | Files for uploading and installing (`connector`) | Built and checked by GitHub before each release. Not yet tried by many people. |
 | Mac | The code passes its tests there. Releases don't include it yet. |
@@ -25,11 +25,12 @@ repeated that and added model keys, a server and a database.
 | --- | --- | --- |
 | **Skill** | The method: how to agree a scope, read results, check monitoring and write a report | Every Claude app |
 | **Connector** | The ability to scan. A local program that speaks the Model Context Protocol | The desktop app, Claude Code, and other AI apps |
-| **Plugin** | Installs both at once | Claude Code and Cowork. On the web and in desktop chat it brings the skill only. |
+| **Plugin** | Installs both at once | The desktop app and Claude Code. On the web and on a phone it brings the skill only. |
 
 The plugin comes in two forms. The one in this repository names the release to download the connector
-from, because a repository is no place for programs. The `.plugin` file of a release carries it, so
-that one upload is enough. The skill is also offered alone, for work computers: an uploaded plugin
+from, because a repository is no place for programs. The zip file of a release carries it, so that one
+upload is enough. In versions of the desktop app where chats don't start a plugin's connector, the
+`.mcpb` file adds it. The skill is also offered alone, for work computers: an uploaded plugin
 follows the account to every computer, and a program shouldn't arrive on one uninvited.
 
 **Why the connector is local, not a web address.** A scanner has to run next to the network it

@@ -5,7 +5,7 @@
 use std::{
     fs::File,
     net::TcpListener,
-    path::Path,
+    path::{Path, PathBuf},
     sync::Arc,
     thread,
     time::{Duration, Instant},
@@ -240,6 +240,11 @@ fn nmap_is_also_looked_for_where_installers_put_it() {
     assert!(places[1..].iter().all(|p| p.is_absolute()), "{places:?}");
 }
 
+/// The real one, found the way the command and the connector find it.
+fn nmap() -> PathBuf {
+    find(&usual_places()).unwrap().program
+}
+
 #[test]
 #[ignore = "needs nmap"]
 fn an_installed_nmap_is_found_with_its_version() {
@@ -257,7 +262,7 @@ fn a_real_scan_finds_a_listening_port() {
     let (out, messages) = rig.files();
     let outcome = rig
         .engine
-        .run(permit, Duration::from_millis(100), |p| launch(p, Path::new("nmap"), out, messages))
+        .run(permit, Duration::from_millis(100), |p| launch(p, &nmap(), out, messages))
         .unwrap();
     assert_eq!(outcome, RunOutcome::Finished);
     let hosts = parse(&rig.output(), &target("127.0.0.1")).unwrap();
@@ -279,9 +284,7 @@ fn the_kill_switch_ends_a_real_scan() {
             kill.engage(KillScope::Global).unwrap();
         });
         rig.engine
-            .run(permit, Duration::from_millis(100), |p| {
-                launch(p, Path::new("nmap"), out, messages)
-            })
+            .run(permit, Duration::from_millis(100), |p| launch(p, &nmap(), out, messages))
             .unwrap()
     });
     assert_eq!(outcome, RunOutcome::Stopped(StopReason::KillSwitch(KillScope::Global)));

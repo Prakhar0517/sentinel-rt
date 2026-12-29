@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Packs the files of a release:
-#   sentinel-rt.plugin         the skill and the scanner, for Claude's "Upload plugin" page
-#   security-validation.skill  only the skill, for the same page: no program in it
-#   sentinel-rt.mcpb           only the scanner, for a double-click with the desktop app
-#   sentinel-*                 the command by itself, for each system
+#   sentinel-rt-plugin.zip         the skill and the scanner, for Claude's "Upload plugin" page
+#   security-validation-skill.zip  only the skill, for the same page: no program in it
+#   sentinel-rt.mcpb               only the scanner, for a double-click with the desktop app
+#   sentinel-*                     the command by itself, for each system
 #
 # Usage: connector/bundle.sh BUILT DIST
 #   BUILT holds sentinel.exe, sentinel-linux and THIRD-PARTY-LICENSES.html
@@ -33,11 +33,11 @@ cp "$dist/sentinel-rt.mcpb" "$here/../LICENSE" "$stage/plugin/"
 manifest="$stage/plugin/.claude-plugin/plugin.json"
 sed -i 's|"mcpServers": "https://.*"|"mcpServers": "./sentinel-rt.mcpb"|' "$manifest"
 grep -q '"mcpServers": "./sentinel-rt.mcpb"' "$manifest"
-rm -f "$dist/sentinel-rt.plugin"
-(cd "$stage/plugin" && zip -qr "$dist/sentinel-rt.plugin" .)
+rm -f "$dist/sentinel-rt-plugin.zip"
+(cd "$stage/plugin" && zip -qr "$dist/sentinel-rt-plugin.zip" .)
 
-rm -f "$dist/security-validation.skill"
-(cd "$stage/plugin/skills" && zip -qr "$dist/security-validation.skill" security-validation)
+rm -f "$dist/security-validation-skill.zip"
+(cd "$stage/plugin/skills" && zip -qr "$dist/security-validation-skill.zip" security-validation)
 
 files=(LICENSE THIRD-PARTY-LICENSES.html)
 for system in windows linux; do
@@ -51,5 +51,5 @@ rm -f "$dist/sentinel-windows-x64.zip"
 tar -C "$stage/linux" -czf "$dist/sentinel-linux-x64.tar.gz" sentinel "${files[@]}"
 
 cd "$dist"
-sha256sum -- *.plugin *.skill *.mcpb *.zip *.tar.gz > SHA256SUMS.txt
+sha256sum -- *.zip *.mcpb *.tar.gz > SHA256SUMS.txt
 cat SHA256SUMS.txt

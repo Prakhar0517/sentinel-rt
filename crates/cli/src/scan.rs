@@ -99,8 +99,10 @@ pub fn request(
 
 pub fn find_nmap(program: Option<&Path>) -> Result<Nmap> {
     let places = program.map_or_else(sentinel_nmap::usual_places, |p| vec![p.to_owned()]);
-    sentinel_nmap::find(&places)
-        .context("Nmap wasn't found on this computer; install it from https://nmap.org/download")
+    sentinel_nmap::find(&places).context(
+        "Nmap wasn't found on this computer; install it from https://nmap.org/download (on a \
+             work computer, ask your IT team first)",
+    )
 }
 
 /// Scans, and saves the results. Returns early if the engine stops the job or

@@ -498,6 +498,7 @@ fn a_missing_nmap_says_where_to_get_it_and_leaves_nothing_behind() {
     let computer = Computer::with_signed_scope(&["127.0.0.1"]);
     let said = computer.fails(&["scan", "lab", "--nmap", "no-such-nmap"]);
     assert!(said.contains("https://nmap.org/download"), "{said}");
+    assert!(said.contains("work computer"), "{said}");
     assert!(!computer.path("lab/scan-1.xml").exists());
     assert_eq!(computer.audit_events().len(), 0);
 }

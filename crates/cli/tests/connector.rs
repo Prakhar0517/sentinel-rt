@@ -7,6 +7,7 @@ mod common;
 use std::{
     fs,
     io::{BufRead, BufReader, Write},
+    path::Path,
     process::{Child, ChildStdin},
     sync::mpsc::{Receiver, channel},
     thread,
@@ -27,11 +28,10 @@ struct App {
 
 impl App {
     fn connect(computer: &Computer) -> Self {
-        Self::connect_as(computer, "2025-06-18")
+        Self::open(computer, "2025-06-18", &fake_nmap())
     }
 
-    fn connect_as(computer: &Computer, protocol: &str) -> Self {
-        let nmap = fake_nmap();
+    fn open(computer: &Computer, protocol: &str, nmap: &Path) -> Self {
         let mut child =
             computer.command(&["mcp", "--nmap", nmap.to_str().unwrap()]).spawn().unwrap();
         let (send, messages) = channel();
@@ -206,7 +206,7 @@ fn the_bundle_describes_the_same_tools_and_version() {
 #[test]
 fn older_apps_can_connect() {
     let computer = Computer::new();
-    let mut app = App::connect_as(&computer, "2024-11-05");
+    let mut app = App::open(&computer, "2024-11-05", &fake_nmap());
     assert_eq!(app.request("tools/list", json!({}))["tools"].as_array().unwrap().len(), 6);
 }
 
@@ -249,6 +249,19 @@ fn status_follows_an_assessment_from_draft_to_scan() {
     let edited = fs::read_to_string(&path).unwrap().replace("127.0.0.1", "10.0.0.1");
     fs::write(&path, edited).unwrap();
     assert!(status(&mut app)["status"].as_str().unwrap().starts_with("signature not valid"));
+}
+
+/// Nmap on a work computer can get someone into trouble, so that question
+/// comes before the download address.
+#[test]
+fn without_nmap_the_advice_starts_with_work_computers() {
+    let computer = Computer::new();
+    let mut app = App::open(&computer, "2025-06-18", Path::new("no-such-nmap"));
+    let status = app.call("sentinel_rt_status", json!({})).unwrap();
+    assert_eq!(status["nmap"], Value::Null);
+    let advice = status["next_step"].as_str().unwrap();
+    let work = advice.find("work computer").unwrap_or_else(|| panic!("{advice}"));
+    assert!(work < advice.find("https://nmap.org/download").unwrap(), "{advice}");
 }
 
 #[test]

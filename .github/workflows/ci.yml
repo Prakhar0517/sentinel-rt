@@ -19,11 +19,15 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - name: Install Nmap
+        run: ${{ runner.os == 'Windows' && 'choco install nmap -y --no-progress' || 'sudo apt-get update -q && sudo apt-get install -y -q nmap' }}
       - name: Tests that run the real Nmap and PowerShell
-        if: runner.os == 'Linux'
+        run: cargo test --workspace --locked -- --ignored
+      - name: Use it on Windows like a person, typing into PowerShell
+        if: runner.os == 'Windows'
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q nmap
-          cargo test --workspace --locked -- --ignored
+          pip install pywinpty==3.1.2
+          python crates/cli/tests/windows/by_hand.py target/debug/sentinel.exe
 
   audit:
     runs-on: ubuntu-latest

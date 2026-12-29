@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "sentinel-rt",
   "display_name": "Sentinel-RT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Port scans of systems you own. Claude plans and explains; a scope you signed decides.",
   "long_description": "Ask Claude what is listening on your computer, home network or servers. Claude drafts a scope, you sign it in your own terminal, and Nmap runs only inside it. An emergency stop ends everything at once, and every decision goes into a tamper-evident log.\n\nYou also need [Nmap](https://nmap.org/download). Scan only systems you own or have written permission to test.",
   "author": { "name": "Prakhar0517", "url": "https://github.com/Prakhar0517" },

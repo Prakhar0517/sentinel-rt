@@ -1,7 +1,7 @@
 {
   "name": "sentinel-rt",
   "displayName": "Sentinel-RT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Port scans of systems you own. Claude plans, explains and reports; a scope you signed decides.",
   "author": {
     "name": "Prakhar0517",
@@ -19,5 +19,5 @@
     "detection"
   ],
   "icon": "./icon.png",
-  "mcpServers": "https://github.com/Prakhar0517/sentinel-rt/releases/download/v0.1.0/sentinel-rt.mcpb"
+  "mcpServers": "https://github.com/Prakhar0517/sentinel-rt/releases/download/v0.1.1/sentinel-rt.mcpb"
 }
