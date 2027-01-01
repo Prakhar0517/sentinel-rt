@@ -1,0 +1,26 @@
+﻿C:\Try\done.txt  BUILTIN\Administrators
+C:\Try\drive.py  BUILTIN\Administrators
+C:\Try\elevated-asker-admin.txt  runnervm4wwbs\asker
+C:\Try\elevated-files.txt  BUILTIN\Administrators
+C:\Try\elevated-plain-admin.txt  runnervm4wwbs\plain
+C:\Try\elevated-plain-no.txt  runnervm4wwbs\plain
+C:\Try\sentinel.exe  BUILTIN\Administrators
+C:\Try\start.ps1  BUILTIN\Administrators
+C:\Try\Asha O'Neil asker admin\checkups\names.json  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\checkups\save.lock  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm4wwbs-2027-01-01-2252\checkup.json  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm4wwbs-2027-01-01-2252\for-claude.md  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm4wwbs-2027-01-01-2252\report.html  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\state\audit.jsonl  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\state\audit.jsonl.lock  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\state\keys\approval.key  runnervm4wwbs\asker
+C:\Try\Asha O'Neil asker admin\state\keys\authorization.key  runnervm4wwbs\asker
+C:\Try\Asha O'Neil plain no\checkups\names.json  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\checkups\save.lock  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm4wwbs-2027-01-01-2252\checkup.json  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm4wwbs-2027-01-01-2252\for-claude.md  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm4wwbs-2027-01-01-2252\report.html  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\state\audit.jsonl  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\state\audit.jsonl.lock  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\state\keys\approval.key  runnervm4wwbs\plain
+C:\Try\Asha O'Neil plain no\state\keys\authorization.key  runnervm4wwbs\plain

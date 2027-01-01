@@ -1,0 +1,126 @@
+,"S-1-5-32-545","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\INTERACTIVE","Well-known group","S-1-5-4","Mandatory group, Enabled by default, Enabled group"
+"CONSOLE LOGON","Well-known group","S-1-2-1","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\Authenticated Users","Well-known group","S-1-5-11","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\This Organization","Well-known group","S-1-5-15","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\Local account","Well-known group","S-1-5-113","Mandatory group, Enabled by default, Enabled group"
+"LOCAL","Well-known group","S-1-2-0","Mandatory group, Enabled by default, Enabled group"
+"NT AUTHORITY\NTLM Authentication","Well-known group","S-1-5-64-10","Mandatory group, Enabled by default, Enabled group"
+"Mandatory Label\Medium Mandatory Level","Label","S-1-16-8192",""
+
+
+=== status {} (0.0 s)
+{
+ "assessments": [],
+ "audit_log": "nothing recorded yet",
+ "checkup_running": false,
+ "checkups": [],
+ "emergency_stop": false,
+ "folder": "C:\\Try\\Asha O'Neil plain admin",
+ "next_step": "To check this computer: sentinel_rt_start_checkup. To test a system from outside: agree a scope with the user and call sentinel_rt_draft_scope, or use one that is signed. Only a port scan needs Nmap.",
+ "nmap": null,
+ "port_scans": "Nmap is missing. First ask whether this is a work computer: on one, the user needs their IT team's permission before installing Nmap or scanning. Then they install it from https://nmap.org/download, and restart this app if it still isn't found.",
+ "running": null,
+ "version": "0.2.0"
+}
+
+=== start_checkup {'as_administrator': True} (0.0 s)
+{
+ "as_administrator": true,
+ "next_step": "Windows is asking the user for permission now. Tell them to answer Yes: the question speaks of changes, but a check-up only reads. Then call sentinel_rt_checkup_result. It takes about a minute, and longer on a computer with full logs."
+}
+
+=== checkup_result {'wait_seconds': 45} (0.5 s)
+{
+ "note": "There is no check-up, because it could not be started as administrator. This program is blocked by group policy. For more information, contact your system administrator.",
+ "status": "failed"
+}
+
+=== read_checkup {'part': 'overview'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== read_checkup {'part': 'changes'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== read_checkup {'part': 'reachable'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== read_checkup {'part': 'accounts'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== read_checkup {'part': 'events'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== read_checkup {'part': 'findings', 'area': 'startup'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== find_events {'search': '4625'} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "no check-up has been made yet"
+  }
+ ],
+ "isError": true
+}
+
+=== audit_log {'last': 3} (0.0 s) ERROR
+{
+ "content": [
+  {
+   "type": "text",
+   "text": "nothing has been recorded yet"
+  }
+ ],
+ "isError": true
+}
+END
