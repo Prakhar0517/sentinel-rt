@@ -1,0 +1,5 @@
+e32de7fdcd7f64e64162b681dfa1b8cc0e4f7c95b179ac858e20417908cd2334  sentinel-rt-plugin.zip
+71c92908ab7c3b9eb9d6d735ad6717643f8a4a85db839c3b05d665e35169e083  sentinel-rt-skills.zip
+053741c50ae0a4918ffedeec49a2b087ef93a55138ef655c4d17e04e1f6975b3  sentinel-windows-x64.zip
+af0fcc3cd1536c62e5fbba7038dd2d040a61fe1a4966581930f9cdeb404c0aad  sentinel-rt.mcpb
+fa9c9e792131e2d3827125ed5ad7dd860947b28667ba6cc148556afcef19da06  sentinel-linux-x64.tar.gz
