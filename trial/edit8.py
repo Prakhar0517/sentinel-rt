@@ -1,0 +1,15 @@
+import re,glob
+base='/home/claude/sentinel-rt/crates/checkup/src/'
+p=base+'rules/logs.rs'; s=open(p).read()
+s=s.replace('\n#[allow(dead_code)]\nfn unused(_: Fix) {}\n','').replace("Area, Check, Fix, NotRead,","Area, Check, NotRead,",1)
+open(p,'w').write(s)
+p=base+'rules/access.rs'; s=open(p).read()
+s=s.replace('\n#[allow(dead_code)]\nfn unused(_: Timestamp) -> Option<Outcome> {\n    None\n}\n','').replace("use jiff::Timestamp;\n\n","").replace("Area, Check, NotRead, Outcome, Severity,","Area, Check, NotRead, Severity,")
+open(p,'w').write(s)
+p=base+'rules/updates.rs'; s=open(p).read()
+s=s.replace('\n#[allow(dead_code)]\nfn unused() {\n    let _ = (all([]), not_needed(""));\n}\n','').replace("Area, Check, Fix, NotRead, Severity, ago, all, count, days, fail, look, not_needed, pass, quoted,","Area, Check, Fix, NotRead, Severity, ago, count, days, fail, look, pass, quoted,")
+open(p,'w').write(s)
+p=base+'lib.rs'; s=open(p).read()
+s=s.replace("pub mod platform;\n","pub mod platform;\nmod rules;\n").replace("pub use facts::*;","pub use facts::*;\npub use rules::{Area, Check, Finding, Fix, Severity, Status, checks, evaluate};")
+open(p,'w').write(s)
+open(base+'rules/tests.rs','w').write('use super::*;\n')

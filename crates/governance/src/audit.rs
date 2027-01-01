@@ -9,6 +9,7 @@
 //! access. For that, keep a [`ChainHead`] or a forwarded copy somewhere else.
 
 use std::{
+    collections::BTreeMap,
     fmt,
     fs::{File, OpenOptions},
     io::{self, ErrorKind, Read, Seek, SeekFrom, Write},
@@ -61,6 +62,12 @@ pub enum AuditEvent {
     JobFailed {
         job_id: JobId,
         error: String,
+    },
+    /// A check-up of this computer was saved. The fingerprints (SHA-256) show
+    /// later whether someone changed a file.
+    CheckupSaved {
+        checkup: String,
+        files: BTreeMap<String, String>,
     },
     KillSwitchEngaged {
         scope: KillScope,

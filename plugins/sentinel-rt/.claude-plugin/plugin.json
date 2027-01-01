@@ -1,8 +1,8 @@
 {
   "name": "sentinel-rt",
   "displayName": "Sentinel-RT",
-  "version": "0.1.1",
-  "description": "Port scans of systems you own. Claude plans, explains and reports; a scope you signed decides.",
+  "version": "0.2.0",
+  "description": "Is this Windows computer secure, and can you prove it? 99 checks, every event log, and tests from outside that you sign.",
   "author": {
     "name": "Prakhar0517",
     "url": "https://github.com/Prakhar0517"
@@ -12,12 +12,17 @@
   "license": "MIT",
   "keywords": [
     "security",
-    "nmap",
+    "windows",
+    "windows server",
+    "hardening",
+    "event log",
+    "event viewer",
+    "citrix",
+    "azure virtual desktop",
+    "firewall",
     "port scan",
-    "azure",
-    "ddos",
-    "detection"
+    "audit"
   ],
   "icon": "./icon.png",
-  "mcpServers": "https://github.com/Prakhar0517/sentinel-rt/releases/download/v0.1.1/sentinel-rt.mcpb"
+  "mcpServers": "https://github.com/Prakhar0517/sentinel-rt/releases/download/v0.2.0/sentinel-rt.mcpb"
 }

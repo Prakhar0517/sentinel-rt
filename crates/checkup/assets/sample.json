@@ -1,0 +1,195 @@
+{
+  "run": { "at": "2027-01-02T09:30:00Z", "user": "CORP\\adm-berg", "administrator": true, "language_mode": "FullLanguage" },
+  "machine": {
+    "name": "CTX-VDA-014", "domain": "corp.example", "in_domain": true, "in_entra": false, "product_type": 3,
+    "os": "Microsoft Windows Server 2022 Standard", "edition": "ServerStandard", "release": "21H2", "build": 20348, "revision": 4529,
+    "architecture": "64-bit", "language": "en-US", "time_zone": "UTC",
+    "installed_at": "2024-05-14T08:12:00Z", "started_at": "2026-12-12T22:04:00Z",
+    "manufacturer": "VMware, Inc.", "model": "VMware20,1", "cpu": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+    "cores": 8, "memory_mb": 65536, "memory_free_mb": 21800
+  },
+  "volumes": [
+    { "letter": "C:", "size_mb": 122880, "free_mb": 9420, "format": "NTFS" },
+    { "letter": "D:", "size_mb": 204800, "free_mb": 131900, "format": "NTFS" }
+  ],
+  "encryption": [{ "letter": "C:", "protection": 0 }, { "letter": "D:", "protection": 0 }],
+  "adapters": [{
+    "name": "vmxnet3 Ethernet Adapter", "addresses": ["10.40.12.14"], "gateways": ["10.40.12.1"], "dns": ["10.40.2.10", "10.40.2.11"],
+    "dhcp": false, "index": 4, "netbios": 0
+  }],
+  "networks": [{ "name": "corp.example", "profile": "DomainAuthenticated" }],
+  "features": ["Windows-Defender", "AppServer", "NetFx4ServerFeatures"],
+  "software": [
+    { "name": "7-Zip 26.06 (x64)", "version": "26.06", "publisher": "Igor Pavlov", "installed": "20261104" },
+    { "name": "Citrix Virtual Apps and Desktops 7 2402 LTSR - Virtual Delivery Agent", "version": "2402.0.300.392", "publisher": "Citrix Systems, Inc.", "installed": "20260311" },
+    { "name": "Citrix Profile Management", "version": "24.2.3", "publisher": "Citrix Systems, Inc.", "installed": "20260311" },
+    { "name": "Google Chrome", "version": "149.0.7827.60", "publisher": "Google LLC", "installed": "20261216" },
+    { "name": "Label Print Service", "version": "3.1.0", "publisher": "Example Labels Ltd.", "installed": "20240602" },
+    { "name": "Microsoft .NET Runtime - 8.0.11 (x64)", "version": "8.0.11.34221", "publisher": "Microsoft Corporation", "installed": "20250114" },
+    { "name": "Microsoft 365 Apps for enterprise - en-us", "version": "16.0.19725.20126", "publisher": "Microsoft Corporation", "installed": "20261215" },
+    { "name": "Microsoft Edge", "version": "149.0.4088.40", "publisher": "Microsoft Corporation", "installed": "20261218" },
+    { "name": "Microsoft FSLogix Apps", "version": "3.26.126.19110", "publisher": "Microsoft Corporation", "installed": "20260311" },
+    { "name": "Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.44.35211", "version": "14.44.35211.0", "publisher": "Microsoft Corporation", "installed": "20260311" },
+    { "name": "VMware Tools", "version": "13.0.5.24915695", "publisher": "Broadcom Inc.", "installed": "20260912" }
+  ],
+  "processes": 412,
+  "ports": [
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 80, "pid": 3120, "process": "BrokerAgent.exe", "program": "C:\\Program Files\\Citrix\\Virtual Desktop Agent\\BrokerAgent.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 135, "pid": 1044, "process": "svchost.exe", "program": "C:\\Windows\\System32\\svchost.exe" },
+    { "protocol": "tcp", "address": "::", "port": 445, "pid": 4, "process": "System", "program": null },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 1494, "pid": 2210, "process": "svchost.exe", "program": "C:\\Windows\\System32\\svchost.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 2598, "pid": 3344, "process": "CtxSvcHost.exe", "program": "C:\\Program Files\\Citrix\\System32\\CtxSvcHost.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 3389, "pid": 2210, "process": "svchost.exe", "program": "C:\\Windows\\System32\\svchost.exe" },
+    { "protocol": "udp", "address": "0.0.0.0", "port": 5355, "pid": 1880, "process": "svchost.exe", "program": "C:\\Windows\\System32\\svchost.exe" },
+    { "protocol": "tcp", "address": "::", "port": 5985, "pid": 4, "process": "System", "program": null },
+    { "protocol": "tcp", "address": "127.0.0.1", "port": 8085, "pid": 4012, "process": "VGAuthService.exe", "program": "C:\\Program Files\\VMware\\VMware Tools\\VMware VGAuth\\VGAuthService.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 8443, "pid": 7716, "process": "updhelper.exe", "program": "C:\\ProgramData\\UpdHelper\\updhelper.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 9100, "pid": 5108, "process": "LabelPrint.exe", "program": "C:\\Apps\\LabelPrint\\LabelPrint.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 49664, "pid": 912, "process": "lsass.exe", "program": "C:\\Windows\\System32\\lsass.exe" },
+    { "protocol": "tcp", "address": "0.0.0.0", "port": 49671, "pid": 2980, "process": "spoolsv.exe", "program": "C:\\Windows\\System32\\spoolsv.exe" }
+  ],
+  "firewall_profiles": [
+    { "name": "Domain", "enabled": true, "inbound": "Block", "outbound": "Allow", "log_blocked": false },
+    { "name": "Private", "enabled": true, "inbound": "Block", "outbound": "Allow", "log_blocked": false },
+    { "name": "Public", "enabled": true, "inbound": "Block", "outbound": "Allow", "log_blocked": false }
+  ],
+  "firewall_rules": [
+    { "id": "{A1C7B0F2-0001-4C52-9D0E-000000000001}", "name": "Citrix Desktop Service", "allow": true, "profiles": "Any", "source": "Local", "protocol": "TCP", "ports": ["80"], "from": ["10.40.2.0/24"], "program": "Any", "package": null, "service": "Any" },
+    { "id": "{A1C7B0F2-0001-4C52-9D0E-000000000002}", "name": "Citrix ICA", "allow": true, "profiles": "Any", "source": "Local", "protocol": "TCP", "ports": ["1494", "2598"], "from": ["Any"], "program": "Any", "package": null, "service": "Any" },
+    { "id": "FPS-SMB-In-TCP", "name": "File and Printer Sharing (SMB-In)", "allow": true, "profiles": "Domain", "source": "Local", "protocol": "TCP", "ports": ["445"], "from": ["Any"], "program": "System", "package": null, "service": "Any" },
+    { "id": "RemoteDesktop-UserMode-In-TCP", "name": "Remote Desktop - User Mode (TCP-In)", "allow": true, "profiles": "Any", "source": "Local", "protocol": "TCP", "ports": ["3389"], "from": ["Any"], "program": "C:\\Windows\\System32\\svchost.exe", "package": null, "service": "TermService" },
+    { "id": "WINRM-HTTP-In-TCP", "name": "Windows Remote Management (HTTP-In)", "allow": true, "profiles": "Domain, Private", "source": "Local", "protocol": "TCP", "ports": ["5985"], "from": ["10.40.2.0/24"], "program": "System", "package": null, "service": "Any" },
+    { "id": "{A1C7B0F2-0001-4C52-9D0E-000000000003}", "name": "Label Print", "allow": true, "profiles": "Any", "source": "Local", "protocol": "TCP", "ports": ["9100"], "from": ["LocalSubnet"], "program": "Any", "package": null, "service": "Any" },
+    { "id": "{A1C7B0F2-0001-4C52-9D0E-000000000004}", "name": "Update Helper", "allow": true, "profiles": "Any", "source": "Local", "protocol": "TCP", "ports": ["8443"], "from": ["Any"], "program": "C:\\ProgramData\\UpdHelper\\updhelper.exe", "package": null, "service": "Any" }
+  ],
+  "shares": [
+    { "name": "Labels$", "path": "D:\\Labels", "sddl": "O:BAG:BAD:(A;;FA;;;BA)(A;;0x1301bf;;;AU)", "access": [{ "account": "BUILTIN\\Administrators", "kind": "Allow", "right": "Full" }, { "account": "NT AUTHORITY\\Authenticated Users", "kind": "Allow", "right": "Change" }] }
+  ],
+  "smb_server": { "smb1": false, "signing_required": false, "encrypt": false, "smb1_audit": false },
+  "smb_client": { "signing_required": true, "guest_allowed": false },
+  "hosts_file": [],
+  "tls": [
+    { "version": "SSL 3.0", "side": "Server", "enabled": null, "disabled_by_default": null },
+    { "version": "TLS 1.0", "side": "Server", "enabled": 0, "disabled_by_default": 1 },
+    { "version": "TLS 1.1", "side": "Server", "enabled": 0, "disabled_by_default": 1 }
+  ],
+  "auto_logon_password": false,
+  "setup_files_with_passwords": [],
+  "credential_guard": { "virtualization": 0, "services": [] },
+  "defender": {
+    "mode": "Normal", "antivirus": true, "real_time": false, "tamper_protection": false, "signatures_at": "2027-01-02T03:12:00Z",
+    "cloud": 2, "unwanted_apps": 1,
+    "excluded_paths": ["%ProgramFiles%\\FSLogix\\Apps\\frxdrv.sys", "%ProgramFiles%\\FSLogix\\Apps\\frxdrvvt.sys", "C:\\ProgramData"],
+    "excluded_types": [".vhd", ".vhdx"], "excluded_processes": [], "attack_surface_rules": 0
+  },
+  "other_antivirus": [],
+  "audit_policy": {
+    "0CCE9215-69AE-11D9-BED3-505054503030": 3, "0CCE9216-69AE-11D9-BED3-505054503030": 1, "0CCE921B-69AE-11D9-BED3-505054503030": 1,
+    "0CCE923F-69AE-11D9-BED3-505054503030": 3, "0CCE9235-69AE-11D9-BED3-505054503030": 1, "0CCE9237-69AE-11D9-BED3-505054503030": 1,
+    "0CCE922B-69AE-11D9-BED3-505054503030": 0, "0CCE922F-69AE-11D9-BED3-505054503030": 1, "0CCE9230-69AE-11D9-BED3-505054503030": 1,
+    "0CCE9210-69AE-11D9-BED3-505054503030": 1, "0CCE9211-69AE-11D9-BED3-505054503030": 1, "0CCE9227-69AE-11D9-BED3-505054503030": 0
+  },
+  "security_policy": {
+    "MinimumPasswordLength": "14", "PasswordComplexity": "1", "LockoutBadCount": "0", "ClearTextPassword": "0",
+    "SeDebugPrivilege": "*S-1-5-32-544", "SeImpersonatePrivilege": "*S-1-5-19,*S-1-5-20,*S-1-5-32-544,*S-1-5-6"
+  },
+  "users": [
+    { "name": "Administrator", "sid": "S-1-5-21-1004336348-1177238915-682003330-500", "enabled": true, "password_required": true, "password_set_at": "2026-12-20T02:00:00Z", "password_expires": false, "last_logon_at": "2026-12-12T22:31:00Z" },
+    { "name": "Guest", "sid": "S-1-5-21-1004336348-1177238915-682003330-501", "enabled": false, "password_required": false, "password_set_at": null, "password_expires": false, "last_logon_at": null },
+    { "name": "helpdesk2", "sid": "S-1-5-21-1004336348-1177238915-682003330-1006", "enabled": true, "password_required": true, "password_set_at": "2026-12-27T03:09:00Z", "password_expires": false, "last_logon_at": "2026-12-29T01:40:00Z" }
+  ],
+  "groups": [
+    { "sid": "S-1-5-32-544", "name": "Administrators", "members": [
+      { "name": "CTX-VDA-014\\Administrator", "sid": "S-1-5-21-1004336348-1177238915-682003330-500", "kind": "User" },
+      { "name": "CORP\\Domain Admins", "sid": "S-1-5-21-2025429265-839522115-412668190-512", "kind": "Group" },
+      { "name": "CORP\\Citrix Admins", "sid": "S-1-5-21-2025429265-839522115-412668190-4410", "kind": "Group" },
+      { "name": "CORP\\svc-scan", "sid": "S-1-5-21-2025429265-839522115-412668190-4702", "kind": "User" },
+      { "name": "CTX-VDA-014\\helpdesk2", "sid": "S-1-5-21-1004336348-1177238915-682003330-1006", "kind": "User" }
+    ] },
+    { "sid": "S-1-5-32-555", "name": "Remote Desktop Users", "members": [{ "name": "CORP\\Citrix Admins", "sid": "S-1-5-21-2025429265-839522115-412668190-4410", "kind": "Group" }] }
+  ],
+  "updates": { "last_search_at": "2027-01-01T21:10:00Z", "last_install_at": "2026-12-12T21:58:00Z" },
+  "updates_waiting": [{ "title": "Security Update for Microsoft Edge WebView2 Runtime (sample)", "severity": "Important" }],
+  "updates_history": [
+    { "title": "2026-12 Cumulative Update for Windows Server 2022 (sample)", "at": "2026-12-12T21:58:00Z", "operation": 1, "result": 2 },
+    { "title": "Security Intelligence Update for Microsoft Defender Antivirus (sample)", "at": "2027-01-02T03:12:00Z", "operation": 1, "result": 2 },
+    { "title": "2026-11 Cumulative Update for Windows Server 2022 (sample)", "at": "2026-11-14T22:03:00Z", "operation": 1, "result": 2 }
+  ],
+  "hotfixes": [
+    { "id": "KB0000012", "kind": "Security Update", "installed": "2026-12-12" },
+    { "id": "KB0000011", "kind": "Security Update", "installed": "2026-11-14" },
+    { "id": "KB0000010", "kind": "Update", "installed": "2026-10-17" }
+  ],
+  "restart_needed": [],
+  "certificates": [
+    { "subject": "CN=ctx-vda-014.corp.example", "issuer": "CN=Corp Issuing CA 1, DC=corp, DC=example", "thumbprint": "5A1E9C0000000000000000000000000000000001", "starts_at": "2025-01-20T10:00:00Z", "ends_at": "2027-01-20T10:00:00Z", "algorithm": "sha256RSA", "key_bits": 2048, "has_key": true }
+  ],
+  "services": [
+    { "name": "BrokerAgent", "display": "Citrix Desktop Service", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\NetworkService", "pid": 3120, "command": "\"C:\\Program Files\\Citrix\\Virtual Desktop Agent\\BrokerAgent.exe\"", "program": "C:\\Program Files\\Citrix\\Virtual Desktop Agent\\BrokerAgent.exe", "library": null },
+    { "name": "CtxSessionReliability", "display": "Citrix Session Reliability", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 3344, "command": "\"C:\\Program Files\\Citrix\\System32\\CtxSvcHost.exe\" -g netsvcs", "program": "C:\\Program Files\\Citrix\\System32\\CtxSvcHost.exe", "library": null },
+    { "name": "ctxProfile", "display": "Citrix Profile Management", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 3560, "command": "\"C:\\Program Files\\Citrix\\User Profile Manager\\UserProfileManager.exe\"", "program": "C:\\Program Files\\Citrix\\User Profile Manager\\UserProfileManager.exe", "library": null },
+    { "name": "EventLog", "display": "Windows Event Log", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\LocalService", "pid": 1300, "command": "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\wevtsvc.dll" },
+    { "name": "frxsvc", "display": "FSLogix Apps Services", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 3702, "command": "\"C:\\Program Files\\FSLogix\\Apps\\frxsvc.exe\"", "program": "C:\\Program Files\\FSLogix\\Apps\\frxsvc.exe", "library": null },
+    { "name": "LabelPrint", "display": "Label Print Service", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 5108, "command": "C:\\Apps\\LabelPrint\\LabelPrint.exe -service", "program": "C:\\Apps\\LabelPrint\\LabelPrint.exe", "library": null },
+    { "name": "LanmanServer", "display": "Server", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 1720, "command": "C:\\Windows\\System32\\svchost.exe -k netsvcs", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\srvsvc.dll" },
+    { "name": "MpsSvc", "display": "Windows Defender Firewall", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\LocalService", "pid": 1960, "command": "C:\\Windows\\System32\\svchost.exe -k LocalServiceNoNetworkFirewall", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\mpssvc.dll" },
+    { "name": "Spooler", "display": "Print Spooler", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 2980, "command": "C:\\Windows\\System32\\spoolsv.exe", "program": "C:\\Windows\\System32\\spoolsv.exe", "library": null },
+    { "name": "TermService", "display": "Remote Desktop Services", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\NetworkService", "pid": 2210, "command": "C:\\Windows\\System32\\svchost.exe -k termsvcs", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\termsrv.dll" },
+    { "name": "UpdHelper", "display": "Update Helper", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 7716, "command": "C:\\ProgramData\\UpdHelper\\updhelper.exe", "program": "C:\\ProgramData\\UpdHelper\\updhelper.exe", "library": null },
+    { "name": "VMTools", "display": "VMware Tools", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 3980, "command": "\"C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe\"", "program": "C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe", "library": null },
+    { "name": "WinDefend", "display": "Microsoft Defender Antivirus Service", "state": "Running", "start": "Auto", "account": "LocalSystem", "pid": 3050, "command": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\MsMpEng.exe\"", "program": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\MsMpEng.exe", "library": null },
+    { "name": "WinRM", "display": "Windows Remote Management (WS-Management)", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\NetworkService", "pid": 2400, "command": "C:\\Windows\\System32\\svchost.exe -k NetworkService", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\WsmSvc.dll" },
+    { "name": "wuauserv", "display": "Windows Update", "state": "Stopped", "start": "Manual", "account": "LocalSystem", "pid": 0, "command": "C:\\Windows\\System32\\svchost.exe -k netsvcs", "program": "C:\\Windows\\System32\\svchost.exe", "library": "C:\\Windows\\System32\\wuaueng.dll" }
+  ],
+  "tasks": [
+    { "name": "Clean up label files", "folder": "\\", "state": "Ready", "author": "CORP\\adm-berg", "account": "SYSTEM", "highest": true, "actions": [{ "command": "C:\\Apps\\LabelPrint\\Cleanup.exe", "arguments": "-days 14", "program": "C:\\Apps\\LabelPrint\\Cleanup.exe" }] },
+    { "name": "GoogleUpdaterTaskSystem", "folder": "\\", "state": "Ready", "author": "Google", "account": "SYSTEM", "highest": true, "actions": [{ "command": "\"C:\\Program Files (x86)\\Google\\GoogleUpdater\\updater.exe\"", "arguments": "--wake --system", "program": "C:\\Program Files (x86)\\Google\\GoogleUpdater\\updater.exe" }] },
+    { "name": "Scheduled Start", "folder": "\\Microsoft\\Windows\\WindowsUpdate\\", "state": "Ready", "author": "Microsoft", "account": "SYSTEM", "highest": false, "actions": [{ "command": "C:\\Windows\\System32\\sc.exe", "arguments": "start wuauserv", "program": "C:\\Windows\\System32\\sc.exe" }] }
+  ],
+  "autoruns": [
+    { "where": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", "name": "VMware User Process", "command": "\"C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe\" -n vmusr", "program": "C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe" }
+  ],
+  "wmi_subscriptions": [{ "name": "SCM Event Log Consumer", "kind": "NTEventLogEventConsumer", "command": null }],
+  "debuggers": [],
+  "programs": [
+    { "path": "C:\\Apps\\LabelPrint\\Cleanup.exe", "exists": true, "signature": "NotSigned", "signer": null, "windows": false },
+    { "path": "C:\\Apps\\LabelPrint\\LabelPrint.exe", "exists": true, "signature": "NotSigned", "signer": null, "windows": false },
+    { "path": "C:\\Program Files (x86)\\Google\\GoogleUpdater\\updater.exe", "exists": true, "signature": "Valid", "signer": "CN=Google LLC, O=Google LLC, C=US", "windows": false },
+    { "path": "C:\\Program Files\\Citrix\\System32\\CtxSvcHost.exe", "exists": true, "signature": "Valid", "signer": "CN=\"Citrix Systems, Inc.\", O=Citrix Systems Inc, C=US", "windows": false },
+    { "path": "C:\\Program Files\\Citrix\\User Profile Manager\\UserProfileManager.exe", "exists": true, "signature": "Valid", "signer": "CN=\"Citrix Systems, Inc.\", O=Citrix Systems Inc, C=US", "windows": false },
+    { "path": "C:\\Program Files\\Citrix\\Virtual Desktop Agent\\BrokerAgent.exe", "exists": true, "signature": "Valid", "signer": "CN=\"Citrix Systems, Inc.\", O=Citrix Systems Inc, C=US", "windows": false },
+    { "path": "C:\\Program Files\\FSLogix\\Apps\\frxsvc.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Corporation, O=Microsoft Corporation, C=US", "windows": false },
+    { "path": "C:\\Program Files\\VMware\\VMware Tools\\VMware VGAuth\\VGAuthService.exe", "exists": true, "signature": "Valid", "signer": "CN=Broadcom Inc, O=Broadcom Inc, C=US", "windows": false },
+    { "path": "C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe", "exists": true, "signature": "Valid", "signer": "CN=Broadcom Inc, O=Broadcom Inc, C=US", "windows": false },
+    { "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\MsMpEng.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows Publisher, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\ProgramData\\UpdHelper\\updhelper.exe", "exists": true, "signature": "NotSigned", "signer": null, "windows": false },
+    { "path": "C:\\Windows\\System32\\lsass.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows Publisher, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\mpssvc.dll", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\sc.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\spoolsv.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\srvsvc.dll", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\svchost.exe", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows Publisher, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\termsrv.dll", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\wevtsvc.dll", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true },
+    { "path": "C:\\Windows\\System32\\WsmSvc.dll", "exists": true, "signature": "Valid", "signer": "CN=Microsoft Windows, O=Microsoft Corporation, C=US", "windows": true }
+  ],
+  "search_path": ["C:\\Windows\\system32", "C:\\Windows", "C:\\Windows\\System32\\Wbem", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"],
+  "permissions": {
+    "C:\\": "O:BAG:BAD:(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)(A;OICIIO;SDGXGWGR;;;AU)(A;;LC;;;AU)",
+    "C:\\Apps\\LabelPrint": "O:BAG:BAD:AI(A;OICI;0x1301bf;;;BU)(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1200a9;;;BU)",
+    "C:\\Apps\\LabelPrint\\Cleanup.exe": "O:BAG:BAD:AI(A;ID;0x1301bf;;;BU)(A;ID;FA;;;SY)(A;ID;FA;;;BA)",
+    "C:\\Apps\\LabelPrint\\LabelPrint.exe": "O:BAG:BAD:AI(A;ID;0x1301bf;;;BU)(A;ID;FA;;;SY)(A;ID;FA;;;BA)",
+    "C:\\ProgramData\\UpdHelper": "O:BAG:BAD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1200a9;;;BU)",
+    "C:\\ProgramData\\UpdHelper\\updhelper.exe": "O:BAG:BAD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)",
+    "D:\\Labels": "O:BAG:BAD:AI(A;OICI;0x1200a9;;;BU)(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)"
+  },
+  "registry": {
+    "lm_compatibility": 5, "blank_password_limit": 1, "restrict_anonymous": 0, "restrict_anonymous_sam": 1,
+    "lsa_security_packages": "\"\"", "lsa_authentication_packages": "msv1_0", "lsa_notification_packages": "scecli;rassfm",
+    "uac": 1, "uac_admin_prompt": 5, "uac_secure_desktop": 1, "screen_lock_seconds": 900,
+    "rdp_denied": 0, "rdp_nla": 1, "rdp_port": 3389, "rdp_session_host": 1, "rdp_idle_limit": 7200000,
+    "driver_blocklist": 1, "secure_boot": 1, "secure_boot_2023": "InProgress",
+    "logon_shell": "explorer.exe", "logon_userinit": "C:\\Windows\\system32\\userinit.exe,", "appinit_dlls": "",
+    "update_server": "https://wsus.corp.example:8531", "update_server_used": 1, "laps_policy": 2
+  }
+}

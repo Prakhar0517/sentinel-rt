@@ -1,0 +1,29 @@
+[package]
+name = "sentinel-probe"
+description = "The firewall test and the website check of Sentinel-RT, runnable only with a permit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+httparse = "1.10.1"
+jiff = "1.1.1"
+rustls-platform-verifier = "0.7.1"
+sentinel-governance = { path = "../governance" }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.24"
+tokio = { version = "1.55.1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+x509-parser = "0.18.1"
+
+[dev-dependencies]
+rcgen = { version = "0.14.12", default-features = false, features = ["crypto", "pem", "ring"] }
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+tokio = { version = "1.55.1", features = ["test-util"] }

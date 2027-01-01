@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Packs the files of a release:
-#   sentinel-rt-plugin.zip         the skill and the scanner, for Claude's "Upload plugin" page
-#   security-validation-skill.zip  only the skill, for the same page: no program in it
-#   sentinel-rt.mcpb               only the scanner, for a double-click with the desktop app
-#   sentinel-*                     the command by itself, for each system
+#   sentinel-rt-plugin.zip   the skills and the program, for Claude's "Upload plugin" page
+#   sentinel-rt-skills.zip   only the skills, for the same page: no program in it
+#   sentinel-rt.mcpb         only the program, for a double-click with the desktop app
+#   sentinel-*               the command by itself, for each system
 #
 # Usage: connector/bundle.sh BUILT DIST
 #   BUILT holds sentinel.exe, sentinel-linux and THIRD-PARTY-LICENSES.html
@@ -26,7 +26,7 @@ cp "$built/sentinel.exe" "$built/sentinel-linux" "$stage/bundle/server/"
 chmod 755 "$stage/bundle/server/"*
 npx --yes @anthropic-ai/mcpb@2.1.2 pack "$stage/bundle" "$dist/sentinel-rt.mcpb"
 
-# In the repository, the plugin names the release to download the scanner from.
+# In the repository, the plugin names the release to download the program from.
 # This one carries it, so a single upload is enough.
 cp -r "$here/../plugins/sentinel-rt" "$stage/plugin"
 cp "$dist/sentinel-rt.mcpb" "$here/../LICENSE" "$stage/plugin/"
@@ -36,8 +36,14 @@ grep -q '"mcpServers": "./sentinel-rt.mcpb"' "$manifest"
 rm -f "$dist/sentinel-rt-plugin.zip"
 (cd "$stage/plugin" && zip -qr "$dist/sentinel-rt-plugin.zip" .)
 
-rm -f "$dist/security-validation-skill.zip"
-(cd "$stage/plugin/skills" && zip -qr "$dist/security-validation-skill.zip" security-validation)
+# The same plugin without the program, for the web and for computers on which
+# nobody may run one.
+rm "$stage/plugin/sentinel-rt.mcpb"
+sed -i '/"mcpServers":/d' "$manifest"
+sed -i 's|"icon": "./icon.png",|"icon": "./icon.png"|' "$manifest"
+python3 -m json.tool "$manifest" > /dev/null
+rm -f "$dist/sentinel-rt-skills.zip"
+(cd "$stage/plugin" && zip -qr "$dist/sentinel-rt-skills.zip" .)
 
 files=(LICENSE THIRD-PARTY-LICENSES.html)
 for system in windows linux; do

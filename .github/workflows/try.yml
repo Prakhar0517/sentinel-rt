@@ -1,0 +1,203 @@
+# One-off trial: the whole CI, and the files of a release, on a branch of its own.
+name: Try on Windows
+on:
+  push:
+    branches: [try-windows-nmap]
+permissions:
+  contents: write
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - run: rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Install Nmap
+        run: ${{ runner.os == 'Windows' && 'choco install nmap -y --no-progress' || 'sudo apt-get update -q && sudo apt-get install -y -q nmap' }}
+      - name: Tests that run the real Nmap and PowerShell
+        run: cargo test --workspace --locked -- --ignored
+      - name: Use it on Windows like a person, typing into PowerShell
+        if: runner.os == 'Windows'
+        run: |
+          pip install pywinpty==3.1.2
+          python crates/cli/tests/windows/by_hand.py target/debug/sentinel.exe
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Known problems in the libraries used
+        run: |
+          cargo install --locked cargo-audit
+          cargo audit --deny warnings
+
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: sentinel.exe
+            program: sentinel.exe
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            binary: sentinel
+            program: sentinel-linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      BINARY: ${{ matrix.binary }}
+      PROGRAM: ${{ matrix.program }}
+      # Otherwise Windows users would need another download from Microsoft.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add "$TARGET"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+      - run: cargo test --workspace --locked
+      - name: Build
+        run: |
+          cargo build --release --locked -p sentinel-cli --target "$TARGET"
+          mkdir built
+          cp "target/$TARGET/release/$BINARY" "built/$PROGRAM"
+          "built/$PROGRAM" --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.program }}
+          path: built/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+          merge-multiple: true
+      - name: Collect the licenses of the libraries used
+        run: |
+          cargo install --locked cargo-about --features cli
+          cargo about generate connector/licenses.hbs -c connector/licenses.toml --workspace -o built/THIRD-PARTY-LICENSES.html
+      - run: connector/bundle.sh built dist
+      - name: The packaged files must work
+        env:
+          HELLO: >-
+            {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",
+            "capabilities":{},"clientInfo":{"name":"try","version":"1"}}}
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          mkdir try
+          unzip -q dist/sentinel-rt.mcpb -d try
+          tar -xzf dist/sentinel-linux-x64.tar.gz -C try
+          ls -l try try/server
+          try/sentinel --version
+          echo "$HELLO" | try/server/sentinel-linux mcp | grep '"name":"sentinel-rt"'
+          unzip -q dist/sentinel-rt-plugin.zip -d try/plugin
+          cmp dist/sentinel-rt.mcpb try/plugin/sentinel-rt.mcpb
+          grep '"mcpServers": "./sentinel-rt.mcpb"' try/plugin/.claude-plugin/plugin.json
+          diff -r plugins/sentinel-rt/skills try/plugin/skills
+          unzip -q dist/sentinel-rt-skills.zip -d try/skills-only
+          diff -r plugins/sentinel-rt/skills try/skills-only/skills
+          test ! -e try/skills-only/sentinel-rt.mcpb
+          ! grep mcpServers try/skills-only/.claude-plugin/plugin.json
+      - name: Keep the files, to try them before publishing
+        if: ${{ true }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: dist/*
+          if-no-files-found: error
+      - name: Keep the files on this branch too
+        run: |
+          mkdir -p results/dist && cp dist/*.zip dist/SHA256SUMS.txt results/dist/
+          git config user.name "Prakhar0517"; git config user.email "Prakhar0517@users.noreply.github.com"
+          git add -f results && git commit -qm "Trial results: files of a release"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin try-windows-nmap && git push -q origin HEAD:try-windows-nmap && break; sleep 3; done
+      - name: Record publicly that these files were built here, from this code
+        if: ${{ false }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Publish
+        if: ${{ false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" --title "Sentinel-RT $version" --notes-file connector/release-notes.md --generate-notes
+
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: cargo build --release -p sentinel-cli
+      - name: An account with a filtered token asks Windows for administrator rights
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory C:\Try | Out-Null; icacls C:\Try /grant 'Everyone:(OI)(CI)F' | Out-Null
+          Copy-Item target\release\sentinel.exe C:\Try\; Copy-Item trial\drive.py C:\Try\
+          $python = (Get-Command python).Source; $word = 'Try-' + [guid]::NewGuid().ToString('N').Substring(0, 16) + '!'
+          foreach ($name in 'asker', 'plain') { New-LocalUser $name -Password (ConvertTo-SecureString $word -AsPlainText -Force) | Out-Null; Add-LocalGroupMember -SID S-1-5-32-545 -Member $name -ErrorAction SilentlyContinue }
+          Add-LocalGroupMember -SID S-1-5-32-544 -Member asker
+          Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System ConsentPromptBehaviorUser 0
+          # Started from the session with a desktop, as an app would be.
+          $start = @'
+          foreach ($case in @('asker', 'admin'), @('plain', 'admin'), @('plain', 'no')) {
+            $name = $case[0]; $out = "C:\Try\elevated-$name-$($case[1]).txt"
+            $who = New-Object pscredential "$env:COMPUTERNAME\$name", (ConvertTo-SecureString 'WORD' -AsPlainText -Force)
+            try { Start-Process 'PYTHON' -Credential $who -LoadUserProfile -WorkingDirectory C:\Try -ArgumentList "drive.py C:\Try\sentinel.exe `"C:\Try\Asha O'Neil $name $($case[1])`" $($case[1]) `"$out`"" } catch { "$_" | Out-File $out }
+            for ($i = 0; $i -lt 80; $i++) { Start-Sleep 3; if ((Test-Path $out) -and (Select-String -Path $out -Pattern '^END$' -Quiet)) { break } }
+          }
+          'done' | Out-File C:\Try\done.txt
+          '@
+          $start.Replace('WORD', $word).Replace('PYTHON', $python) | Out-File -Encoding utf8 C:\Try\start.ps1
+          $action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\Try\start.ps1'
+          $me = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+          Register-ScheduledTask -TaskName try-elevated -Action $action -Principal $me -Force | Out-Null
+          Start-ScheduledTask -TaskName try-elevated
+          for ($i = 0; $i -lt 250; $i++) { Start-Sleep 3; if (Test-Path C:\Try\done.txt) { break } }
+          Get-ChildItem C:\Try -Recurse -File | ForEach-Object { "$($_.FullName)  $((Get-Acl $_.FullName).Owner)" } | Out-File -Encoding utf8 C:\Try\elevated-files.txt
+          Copy-Item C:\Try\elevated-*.txt .
+          'asker', 'plain' | ForEach-Object { Remove-LocalUser $_ }
+          exit 0
+      - name: Every fix and its undo
+        timeout-minutes: 20
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File trial\fixes.ps1 (Resolve-Path target\release\sentinel.exe) 2>&1 | Out-File -Encoding utf8 fixes.txt; exit 0
+      - name: Keep the results on this branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p results/${{ matrix.os }}
+          cp fix-*.json fixes.txt elevated-*.txt results/${{ matrix.os }}/ 2>/dev/null || true
+          git config user.name "Prakhar0517"; git config user.email "Prakhar0517@users.noreply.github.com"
+          git add -f results && git commit -qm "Trial results from ${{ matrix.os }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin try-windows-nmap && git push -q origin HEAD:try-windows-nmap && break; sleep 3; done

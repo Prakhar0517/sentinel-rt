@@ -1,44 +1,84 @@
 # Sentinel-RT design
 
-Sentinel-RT lets an AI check systems that a person owns, without having to trust the AI. Claude
-plans, explains and reports. Everything that touches a target passes through a deterministic
-policy core that contains no AI and that the AI can't change.
+Sentinel-RT answers one question about a computer that a person is responsible for: is it secure, and can
+you prove it? An AI asks the questions and explains the answers. It is trusted with neither the checking
+nor the decisions.
+
+- **Look.** A program with fixed rules reads the computer and judges it. Same computer, same result.
+- **Test.** Everything that touches another system passes through a policy core that contains no AI and that
+  the AI can't change. It needs a scope that a person signed.
+- **Change.** Nothing here changes a setting. A person runs the fix, and has the undo.
 
 ## Status
 
 | Part | State |
 | --- | --- |
+| Check-up (`crates/checkup`, `crates/eventlog`) | Built. Tried on Windows Server 2022 and 2025 with about 75,000 events. Every fix and its undo was run there, followed by a new check-up. |
 | Policy core (`crates/governance`) | Built. Tested on Linux and Windows, with mutation testing. |
-| Nmap adapter (`crates/nmap`) | Built. Tested with the real Nmap on Linux and Windows. |
-| Command and connector (`crates/cli`) | Built. The connector was tried with the official Python client, the MCP Inspector, Claude Code and the desktop app on Windows. Signing by hand is tested on Linux and Windows. |
-| Skill and plugin (`plugins/sentinel-rt`) | Written. Installs in Claude Code. Its steps were walked through by hand. |
-| Files for uploading and installing (`connector`) | Built and checked by GitHub before each release. Not yet tried by many people. |
+| Port scan (`crates/nmap`) | Built. Tested with the real Nmap on Linux and Windows. |
+| Firewall test and website check (`crates/probe`) | Built. Tested against servers of our own on Linux and Windows. |
+| Command and connector (`crates/cli`) | Built. Asking Windows for administrator rights was tried with an ordinary account on both servers. |
+| 15 skills (`plugins/sentinel-rt`) | Written. A test checks that every tool, command and file they name exists. |
+| Citrix, AVD, FSLogix and Horizon events | Written from the makers' pages. Not yet tried on a real machine of each kind. |
+| Windows Server 2016 and 2019, Windows 10 and 11 | Should work, because everything used exists there. Not yet tried. |
 | Mac | The code passes its tests there. Releases don't include it yet. |
 
-## The parts, and why there are three
-
-The first plan was a platform: eight LangGraph agents, a FastAPI server and a dashboard. Claude
-already plans, runs tools, reads results and asks the user, so building an agent would have
-repeated that and added model keys, a server and a database.
+## The parts
 
 | Part | What it adds | Where it works |
 | --- | --- | --- |
-| **Skill** | The method: how to agree a scope, read results, check monitoring and write a report | Every Claude app |
-| **Connector** | The ability to scan. A local program that speaks the Model Context Protocol | The desktop app, Claude Code, and other AI apps |
-| **Plugin** | Installs both at once | The desktop app and Claude Code. On the web and on a phone it brings the skill only. |
+| **Skills** | The method: what to read, in which order, and how to explain it | Every Claude app |
+| **Program** | The checking and the tests. Also a connector that speaks the Model Context Protocol | The desktop app, Claude Code, other AI apps, or a terminal |
+| **Plugin** | Installs both at once | The desktop app and Claude Code. On the web it brings the skills only |
 
-The plugin comes in two forms. The one in this repository names the release to download the connector
-from, because a repository is no place for programs. The zip file of a release carries it, so that one
-upload is enough. In versions of the desktop app where chats don't start a plugin's connector, the
-`.mcpb` file adds it. The skill is also offered alone, for work computers: an uploaded plugin
-follows the account to every computer, and a program shouldn't arrive on one uninvited.
+The plugin comes in two forms. The one in this repository names the release to download the program from,
+because a repository is no place for programs. The zip file of a release carries it, so that one upload is
+enough. A second zip file has only the skills: an uploaded plugin follows the account to every computer, and
+a program shouldn't arrive on one uninvited.
 
-**Why the connector is local, not a web address.** A scanner has to run next to the network it
-scans. One hosted on the internet couldn't see a home network, and would let strangers aim it at
-other people. It would also cost its owner money and trust.
+**Why the program is local, not a web address.** It has to run on the computer it checks, and next to the
+network it tests. One hosted on the internet would see neither, and would let strangers aim it at others.
 
-**What this gives up.** It serves one person on one computer, with no shared approvals and no web
-dashboard. If that is needed later, the core and adapters stay as they are and a server goes in front.
+**What this gives up.** It serves one person on one computer, with no fleet view and no dashboard.
+
+## How a check-up works
+
+```
+collect.ps1 (only reads) ┐
+                         ├─ facts ─ 99 rules ─ findings ─┬─ report.html    for people, with names
+Windows event log reader ┘                               ├─ for-claude.md  without names
+                                                         └─ audit log      a fingerprint of each file
+```
+
+**Facts first, judgement second.** The facts are saved as they were read. So old check-ups can be judged
+again and compared, and a check-up of a computer without this program can be judged on another.
+
+**What is unknown stays unknown.** A rule that needs a fact that wasn't read answers "not checked" with the
+reason. One part that fails or hangs is given up after three minutes and doesn't take the others with it.
+
+**Every fix is built from what this computer had,** and so is its undo. If a fix can't be written safely, the
+finding has steps instead. What only a person can judge is a question and never counts as a fault.
+
+**Every event is counted.** Events are grouped by log, source, number and level while they are read, so memory
+stays small. Single moments are kept only for kinds that matter in a timeline. `meanings.txt` explains the
+known kinds. The others keep the words of Windows.
+
+**Two things aren't told as bad news,** although Windows writes them in alarming words: services that Windows
+makes for each session, and a list that the firewall of Server 2025 empties at every start. Each is
+recognized by who did it, not by its name, because anyone can choose a name.
+
+**Names are hidden in the last step.** Rules work on real facts. Only the text for an AI goes through the mask,
+and everything the connector says about a check-up comes from that one place.
+
+**The report can't be turned against its reader.** Anyone may write into an event log. Every text is escaped,
+the report's own script is pinned by its hash, and it loads nothing from elsewhere.
+
+**Administrator rights only for reading.** An app such as Claude Desktop runs without them. The connector then
+starts the program once more with one fixed job, `collect`, and Windows asks the person. What to start is
+passed as a value, never as part of a command. That process reads, writes one new file and ends. Judging,
+saving and talking to the AI go on without those rights. The tool takes only a number of days and a yes or no,
+so an AI can't make that process do anything else. Like with every program in a user's own folder, someone who
+already controls the account could replace it before the person says Yes.
 
 ## Why Rust
 
@@ -47,13 +87,13 @@ adapter needs a `JobPermit`. Only the engine can make one, it can't be copied, a
 uses it up. In a dynamic language the same rule would rest on convention and review. It also gives
 one small program with nothing else to install.
 
-## How a scan runs
+## How a test from outside runs
 
 1. Someone drafts a scope: whose systems, which addresses, when, how fast. A draft permits nothing.
 2. The owner reads it and signs it in a terminal.
-3. A person or an AI asks for a scan. The request (`JobRequest`) carries no authority.
+3. A person or an AI asks for a test. The request (`JobRequest`) carries no authority.
 4. `PolicyEngine::authorize` checks everything and returns a `JobPermit`, or every reason it refused.
-5. `PolicyEngine::run` starts Nmap, then checks the emergency stop and the deadline ten times a
+5. `PolicyEngine::run` starts Nmap or the small test, then checks the emergency stop and the deadline ten times a
    second until it ends.
 6. Each step goes into the audit log. If a decision can't be recorded, there is no permit.
 
@@ -67,7 +107,9 @@ core enforces this and it is tested, but no tool needs it yet.
 - Networks wider than /16 (IPv4) or /48 (IPv6) are refused, so nobody can sign `0.0.0.0/0`.
 - Anything that two programs could read differently is refused: URLs, ports, `0177.0.0.1`,
   `2130706433`, `10.0.0.5/24`. Names match exactly, with no wildcards.
-- Port scans need an address. A name can point at a CDN or other shared address.
+- Port scans and firewall tests need an address. A name can point at a CDN or other shared address. Only a
+  website check takes a name: it behaves like one visitor.
+- The scope names the kinds of test. A signature for a port scan doesn't allow a website check.
 - Public addresses are pointed out before signing.
 - A scan must fit inside the signed time. It is refused if it could run past the end.
 
@@ -90,6 +132,16 @@ core enforces this and it is tested, but no tool needs it yet.
 - Text from scanned machines is cut to 80 plain characters, because an AI reads it.
 - An assessment's name becomes a folder, so the connector accepts only names that can't lead
   anywhere else on any system.
+
+- The connector starts an elevated process only for reading this computer, as described above. Adding
+  another tool that does is a security decision, like one that signs.
+
+**The small tests**
+
+- A firewall test tries at most 50 ports, one connection or one labeled packet each. It says "unclear" when
+  an answer proves nothing, such as silence on UDP.
+- A website check opens at most 8 connections and never follows a redirect to another site.
+- Both take a permit, obey its limits, and close every connection at a stop.
 
 **Stopping**
 
@@ -118,18 +170,22 @@ core enforces this and it is tested, but no tool needs it yet.
   open ports, bounded by the limit on how many run at once.
 - **A crash in the middle of writing a record leaves the log refusing new ones** until someone looks
   at it. That is deliberate.
+- **Hiding names isn't perfect.** It knows accounts, computers, domains, addresses, shares and certificates
+  from the places where Windows keeps them. A name in free text that appears nowhere else can slip through.
+- **A check-up sees what Windows says.** Malware with full rights could lie to it, as to every other program.
+- **Horizon's own events** are in its event database, unless an administrator sends them to the Windows logs.
 - **The programs aren't code-signed.** Releases carry a public record of how they were built instead.
 
 ## Next
 
-1. Mac builds.
-2. A baseline web application scan with OWASP ZAP, with the name resolved once and pinned.
-3. A load test of one's own endpoint with k6, from one origin, that stops at set thresholds.
-4. OpenVAS or Nessus results, matched to CVEs.
-5. Atomic Red Team, for detection checks beyond port scans.
+1. Try it on Server 2016 and 2019, Windows 11, and real Citrix, AVD and Horizon machines.
+2. Check-ups of several computers side by side.
+3. Code signing, and Ed25519 signatures for scopes.
+4. Mac and Linux check-ups.
+5. Atomic Red Team, for detection checks beyond the tests here.
 6. A client for contracted DDoS-simulation providers. Its mock returns labeled synthetic data.
-7. A listing in Anthropic's plugin directory. It doesn't accept a plugin that downloads its
-   connector, so the skill would be listed by itself and point to the release for the scanner.
+7. A listing in Anthropic's plugin directory. It doesn't accept a plugin that downloads its program, so the
+   skills would be listed by themselves and point to the release.
 
-Not planned, ever: a tool that generates heavy or distributed traffic, or one that reaches a target
-outside a signed scope.
+Not planned, ever: a tool that generates heavy or distributed traffic, one that reaches a target outside a
+signed scope, or one that changes a computer by itself.

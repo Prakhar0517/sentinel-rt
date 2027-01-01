@@ -4,153 +4,169 @@
 [![Latest release](https://img.shields.io/github/v/release/Prakhar0517/sentinel-rt)](https://github.com/Prakhar0517/sentinel-rt/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Ask Claude to check what is exposed on your own computers and network.
-It can only scan what you signed for.**
+**Is this Windows server secure, and can you prove it? Ask Claude.**
 
-You say "scan my home network and tell me what looks wrong". Claude works out what to scan, runs
-the scan with [Nmap](https://nmap.org), explains every open port in plain words and writes the
-report.
+Sign in to a server, open Claude and say *"check this server"*. A program on that server makes 99 checks
+and reads every event log of the last 30 days. Claude explains what it found and what to fix first. You
+also get a technical report with every detail of the machine.
 
-Between Claude and your network sits a small program, Sentinel-RT. It lets a scan run only inside a
-scope that **you** signed in your own terminal: which addresses, when and how fast. Claude can't sign
-for you, change what you signed or skip the check.
+![The top of a report: a server with 6 things to fix now, its details, and one box for each of the 99 checks](docs/images/report.png)
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 26, "nodeSpacing": 28, "wrappingWidth": 320}}}%%
-flowchart TB
-    ask["<b>You</b> ask Claude for a scan"] --> scope["<b>Claude</b> writes down what to scan, when and how fast"]
-    scope --> sign["<b>You</b> sign it in your own terminal"]
-    sign --> gate{{"<b>Sentinel-RT</b> checks: is it what you signed?"}}
-    gate -- Yes --> scan["<b>Nmap</b> scans your devices"]
-    gate -- No --> refuse["Refused, and logged"]
-    scan --> explain["<b>Claude</b> explains the results"]
-```
+It is made for every Windows server and PC from Server 2016 and Windows 10 on, wherever it runs: as a Citrix or
+Azure Virtual Desktop session host, in Horizon, Azure or AWS, on VMware or under a desk. It is free, and needs
+no server, no API key and no account besides Claude.
 
-> [!IMPORTANT]
-> Scan only systems you own or have written permission to test. Being able to reach a machine isn't
-> permission to scan it, and scanning without permission can be illegal. Your employer's and your
-> clients' computers and networks need that organization's permission, even if you manage them.
+**Three rules keep it safe:**
 
-*This is the first release. If a step doesn't match what you see, please
-[open an issue](https://github.com/Prakhar0517/sentinel-rt/issues).*
+- **Look.** A check-up only reads. It changes nothing.
+- **Test.** Anything that sends traffic to a system first needs your signature, typed in your own terminal.
+- **Change.** Claude never changes a setting. You get the exact command, what it may break, and the command
+  that takes it back.
 
-**Contents:** [What you can do](#what-you-can-do) · [What works where](#what-works-where) ·
-[Set up](#set-up) · [Your first scan](#your-first-scan-step-by-step) · [Use cases](#use-cases) ·
-[How it keeps you safe](#how-it-keeps-you-safe) · [Files and privacy](#files-and-privacy) ·
-[Commands](#commands) · [If something goes wrong](#if-something-goes-wrong) ·
+**Contents:** [What it solves](#what-it-solves) · [The 15 skills](#the-15-skills) · [Set up](#set-up) ·
+[Your first check-up](#your-first-check-up) · [The report](#the-report) ·
+[Tests from outside](#tests-from-outside) · [Commands](#commands) ·
+[Names and privacy](#names-and-privacy) · [How it keeps you safe](#how-it-keeps-you-safe) ·
+[What it can't do](#what-it-cant-do) · [If something goes wrong](#if-something-goes-wrong) ·
 [Questions](#questions) · [Update or remove](#update-or-remove) · [For developers](#for-developers)
 
-## What you can do
+## What it solves
 
-| You want to | Ask Claude something like |
-| --- | --- |
-| See what your PC is running | *Scan my own PC and tell me what's listening.* |
-| Take stock of your home network | *What is on 192.168.1.0/24, and is anything exposed that shouldn't be?* |
-| Check a server before it goes live | *I'm about to put 203.0.113.10 on the internet. What can be reached?* |
-| Check your firewall rules | *Here are my rules. Scan 10.10.0.0/24 and tell me which ones don't work.* |
-| See what changed | *Scan it again and compare it with the last scan.* |
-| Test your monitoring | *I scanned this server at 3 pm. Did Microsoft Sentinel notice?* |
-| Review Azure DDoS and WAF settings | *Is my Azure site ready for a DDoS attack? Don't send any traffic.* |
-| Write it up | *Write a one-page report for my manager.* |
-| Learn | *What is port 445 for, and why do people worry about it?* |
+Security teams pay for tools that answer these questions, each for thousands of computers at once. For
+the one server in front of you, this answers them in a few minutes:
 
-You don't build or host an AI agent, and you don't need an API key. You use your own Claude, on
-your own plan.
+| Question | Usually answered by | Here |
+| --- | --- | --- |
+| Are the settings safe? | A compliance scanner | 99 checks, each with the evidence and how to fix it |
+| Is it patched, and is its software still supported? | A vulnerability scanner | Checks of Windows and common Microsoft software. For the rest, Claude looks up each version |
+| What happened in the last 30 days? | A log platform (SIEM) | Every log of Event Viewer, in plain words |
+| Did someone get in? | An incident response team | The signs of it, put together. Real cases still need those people |
+| Do our firewall rules work? | A firewall audit tool | A test of the ports you name |
+| What changed since last time? | A change monitoring tool | A comparison of any two check-ups |
+| Can you prove it? | An audit | A sealed log and a fingerprint of every file |
 
-## What works where
+It doesn't replace those tools across a whole company. It is for the server you are responsible for, the
+one you take over, the image you are about to release, or the one that behaves strangely.
 
-| | Claude on the web or your phone | Claude desktop app | Claude Code |
-| --- | --- | --- | --- |
-| Plan a scan | ✅ | ✅ | ✅ |
-| **Run a scan** | You run it and attach the results | ✅ | ✅ |
-| Explain and compare results | ✅ | ✅ | ✅ |
-| Review Microsoft Sentinel, Defender, DDoS and WAF | ✅ You run the queries it gives you | ✅ You run the queries it gives you | ✅ It can run them if you use the Azure command line |
-| Write a report | ✅ | ✅ | ✅ |
-| You need | The skill | The plugin and Nmap | The plugin and Nmap |
+## The 15 skills
 
-Claude on the web can't scan by itself, because the scanner has to run on your own computer, next to
-your own network. If you want Claude to do the scanning, use the desktop app or Claude Code on that
-computer.
+You don't need to remember them. Ask in your own words and Claude picks the right one. To choose
+yourself, type `/` in Claude and pick one.
+
+**Look at this computer.** Nothing is changed and nothing is sent anywhere.
+
+| Skill | Ask something like | You get |
+| --- | --- | --- |
+| `full-checkup` | *Is this server secure?* | The whole picture: what to fix now, signs of an attack, questions for you, what wasn't checked |
+| `exposure-check` | *What can others reach on this server?* | Every open port, the program behind it, and the firewall rule that lets others in |
+| `hardening-check` | *Which security settings are weak here?* | Passwords, NTLM, SMB, TLS, Defender, UAC and more, sorted by what is safe to change today |
+| `patch-check` | *Is it up to date? Any known holes?* | Missing updates, ends of support, certificates, and research on the other software |
+| `access-check` | *Who can get into this server?* | Administrators, Remote Desktop users, forgotten accounts, services that run as a person |
+| `event-log-review` | *What happened here in the last 30 days?* or *Why did it restart last night?* | The story of the logs, what each event number means, the cause where the logs show it |
+| `startup-check` | *Does anything strange start by itself?* | Services, tasks and programs, who signed them, and whether ordinary users could replace one |
+
+**Test from outside.** The first three send traffic, so they need a scope that you signed.
+
+| Skill | Ask something like | You get |
+| --- | --- | --- |
+| `network-scan` | *What does 10.0.0.5 show to the network?* | Open ports and what answers there. Needs [Nmap](https://nmap.org/download) |
+| `firewall-test` | *443 should be open and 3389 blocked. Is that so?* | Each port: as expected, not as expected, or unclear. Sends one connection or one small packet to each |
+| `website-check` | *Is shop.example.com set up safely?* | Certificate, encryption, redirects, headers and cookies |
+| `detection-check` | *Would anyone have noticed this?* | What was recorded, what raised an alert, and which of four kinds of gap it is |
+| `ddos-readiness` | *Is our Azure site ready for a DDoS attack?* | A review of the protection. It never sends attack traffic |
+
+**Decide and prove.**
+
+| Skill | Ask something like | You get |
+| --- | --- | --- |
+| `fix-plan` | *What do I fix first, and how do I go back?* | Steps in a safe order, with commands, risks, undo and the maintenance window |
+| `compare-checkups` | *Did the fixes work? What changed?* | What is fixed, what is new, and every account, program, port and setting that changed |
+| `security-report` | *Write this up for my manager.* | A short report for people who decide, with proof of what was checked |
+
+[All 99 checks](docs/checks.md) are listed with the reason for each.
 
 ## Set up
 
-Scanning works on **Windows** and **Linux** (x64). On a Mac, everything else works today, and scanning
-is planned for the next release.
+Choose by where you are:
 
-> [!WARNING]
-> **On a work computer, ask your IT team before you install Nmap or scan anything, even that computer
-> itself.** Company security tools often treat Nmap as an attack tool. The skill by itself is safe to
-> add: it is only text.
+| Your situation | Do this |
+| --- | --- |
+| Windows 10 or 11, Windows Server 2022 or 2025, and you may use Claude Desktop there | [Upload the plugin](#1-upload-the-plugin-to-claude-desktop). Everything works |
+| Windows Server 2016 or 2019, or no Claude on that server | [Run the program there](#2-run-the-program-without-claude-on-the-server), and give the result to Claude anywhere |
+| You may not run a new program | [Upload only the skills](#3-only-the-skills). Claude advises and explains what you attach |
+| You use Claude Code | [Two commands](#4-claude-code) |
 
-### 1. Upload it to Claude
+> [!IMPORTANT]
+> On a computer or server of your employer or a client, ask the responsible team before you run a program
+> or test anything there. That also holds if you administer it. Security tools may report a new program
+> or a port scan as an attack.
 
-*About 2 minutes. No terminal needed.*
+### 1. Upload the plugin to Claude Desktop
 
-1. Download **one** of these files. Leave it as it is: don't unpack it.
+*About 3 minutes. No terminal needed.*
 
-   | File | What is in it | Choose it for |
-   | --- | --- | --- |
-   | [`sentinel-rt-plugin.zip`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt-plugin.zip) | The skill and the scanner | Your own PC |
-   | [`security-validation-skill.zip`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/security-validation-skill.zip) | Only the skill. No program | A work computer, a Mac, or if you only want advice and reports |
-
-2. In Claude, on the web or in the desktop app, open **Plugins** in the sidebar. If you see
-   **Customize** there instead, Plugins is a tab inside it.
+1. Download [**`sentinel-rt-plugin.zip`**](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt-plugin.zip).
+   Leave it as it is: don't unpack it.
+2. In the Claude desktop app, open **Plugins** in the sidebar. If you see **Customize** there instead,
+   Plugins is a tab inside it.
 3. Select **Add**, then **Upload plugin**. Browse to the file and select **Upload**.
-4. It is now in your list, and its skill is ready to use. Start a new chat and ask: *Help me plan a
-   port scan of my home network.*
+4. Start a new chat on that computer and ask: *Is Sentinel-RT ready?*
 
-To choose the skill yourself, type `/` in the message box and pick **security-validation**.
+It is saved to your Claude account, not to one computer. So you upload it once, and on the next server you
+only sign in to Claude Desktop with the same account. Skills need **Code execution and file creation** in
+**Settings → Capabilities**. On a work account, an admin may have to allow uploads.
 
-- **Uploaded both?** Remove one. The plugin already contains the skill, and with two copies Claude may
-  pick the one without the scanner.
-- **It is saved to your account, not to one computer.** So it also works in the Claude app on your
-  phone. It also means that the plugin brings its scanner to every computer where you use the desktop
-  app or Claude Code with that account. If one of them is a work computer, upload the skill instead,
-  and install [`sentinel-rt.mcpb`](#2-let-claude-scan) on the computers where you want to scan.
-- **Claude doesn't use it?** Skills need **Code execution and file creation**, in **Settings →
-  Capabilities**. It may be called **Create and edit files**.
-- **On a work account?** An admin may have to allow uploads first.
-- **Want updates to come by themselves?** Instead of uploading, select **Add marketplace**, enter
-  `Prakhar0517/sentinel-rt`, open **Sentinel-RT** under **Discover** and select **Add**.
-
-That is all you need for plans, explanations, reviews and reports. To get results without going
-further, [run the scan yourself](#scan-yourself-and-let-claude-on-the-web-explain-it) and attach them.
-
-### 2. Let Claude scan
-
-*About 5 minutes more, on your own PC. The scanner has to run there, next to your own network.*
-
-1. **Install Nmap** from [nmap.org/download](https://nmap.org/download). Keep the default options.
-2. **Start a new chat** in the desktop app, a Cowork task or a Claude Code session on that PC, and ask:
-   *Is Sentinel-RT ready?* Claude should tell you the Nmap version and that no emergency stop is on.
-   The first time it uses the scanner, you are asked to allow it.
-
-**Claude says it has no scanner?** In the desktop app, download
+**Claude says that it has no such tools?** Download
 [`sentinel-rt.mcpb`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt.mcpb),
-double-click it, select **Install** and start a new chat. If double-clicking doesn't open Claude, go to
-**Settings → Desktop app**, select **Manage** next to **Extensions**, and drag the file onto that page.
-In Claude Code, type `/reload-plugins` once.
+double-click it, select **Install** and start a new chat. If that doesn't open Claude, go to **Settings →
+Desktop app**, select **Manage** next to **Extensions**, and drag the file onto that page.
 
-Then do [your first scan](#your-first-scan-step-by-step).
+### 2. Run the program without Claude on the server
 
-### Other ways to install
+*For Server 2016 and 2019, servers without internet, and everyone who prefers a terminal.*
 
-#### Claude Code, from the terminal
+1. Download [`sentinel-windows-x64.zip`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-windows-x64.zip),
+   copy it to the server and unpack it. There is one program in it and nothing to install.
+2. Open PowerShell **as administrator**, go to that folder and run:
 
-This brings the skill and the scanner:
+   ```powershell
+   .\sentinel.exe checkup --open
+   ```
+
+3. The report opens in the browser. Next to it is `for-claude.md`, the same check-up without names.
+4. To let Claude explain it, [upload the skills](#3-only-the-skills) once, attach `for-claude.md` to a chat
+   on any computer, and ask: *What should I fix first?*
+
+To install the command for good, so that `sentinel` works in every new terminal:
+
+```powershell
+Invoke-WebRequest "https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-windows-x64.zip" -OutFile "$env:TEMP\sentinel.zip"; Expand-Archive "$env:TEMP\sentinel.zip" "$env:LOCALAPPDATA\Programs\Sentinel-RT" -Force
+```
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\Sentinel-RT", "User")
+```
+
+### 3. Only the skills
+
+[`sentinel-rt-skills.zip`](https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-rt-skills.zip)
+has the 15 skills and no program. Upload it the same way, on the web or in the desktop app. Claude then
+knows how to read a check-up, plan a test and write a report, and you attach the files. Upload this one or
+the plugin, not both.
+
+### 4. Claude Code
 
 ```
 claude plugin marketplace add Prakhar0517/sentinel-rt
 claude plugin install sentinel-rt@prakhar-security
 ```
 
-Then start `claude` in any folder. To call the skill yourself, type `/sentinel-rt:security-validation`.
+Then start `claude` and ask, or type `/sentinel-rt:full-checkup`.
 
-#### Another AI app
+### Other AI apps
 
-The scanner is a standard [MCP](https://modelcontextprotocol.io) server, so other apps that support
-MCP can use it. First [install the command](#only-the-command). Then add this to the app's MCP
-settings, with the full path to the program:
+The program is a standard [MCP](https://modelcontextprotocol.io) server. Install the command as above, and
+add this to the app's MCP settings with the full path to the program:
 
 ```json
 {
@@ -163,268 +179,267 @@ settings, with the full path to the program:
 }
 ```
 
-#### Only the command
+## Your first check-up
 
-*For people who use Claude on the web, another AI app, or no AI at all.* Install
-[Nmap](https://nmap.org/download) too.
+**1. Ask.** In Claude Desktop, on the server you want to check:
 
-**Windows**, in PowerShell. Download it, then add it to your PATH:
+> Check this server. Is it secure?
 
-```powershell
-Invoke-WebRequest "https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-windows-x64.zip" -OutFile "$env:TEMP\sentinel.zip"; Expand-Archive "$env:TEMP\sentinel.zip" "$env:LOCALAPPDATA\Programs\Sentinel-RT" -Force
+**2. Say Yes to Windows.** The Security log and some settings are readable only for an administrator, so
+Windows asks for permission. Its question speaks of "changes to your device", because Windows has only one
+such question. A check-up only reads. A small window shows what it is reading and closes by itself. If you
+say No, Claude can still check what your own account may see.
+
+**3. Wait.** A new server takes less than a minute, one with full logs a few minutes. Then Claude tells you something like this:
+
+> There are six things to fix today, and the first looks like a break-in. On 27 December, PRIVATE-IP-1
+> tried 324 passwords in 37 minutes, and then USER-3 signed in from there. Twenty minutes later USER-3
+> made a new administrator, and the antivirus was switched off. …
+
+**4. Open the report.** Say *open the report*. It opens in your browser, with real names.
+
+**5. Go on from there.** *What did USER-3 do? Make a plan for this weekend. Check it again after the changes.*
+
+Want to see a report first? `sentinel sample` writes one with made-up data.
+
+## The report
+
+One file, `report.html`. It opens in any browser, works offline and can be sent by email or printed.
+
+![Event logs of 30 days as bars, a place that tried 324 passwords, and the sign-in that worked afterwards](docs/images/event-logs.png)
+
+| Part | What is in it |
+| --- | --- |
+| Findings | Fix now, plan, consider and look at, each with evidence, the reason, the fix and the undo with a copy button |
+| The machine | Windows version and end of support, hardware, drives and encryption, network, roles, all installed software |
+| Open ports | Each port, its program, who can reach it, and the firewall rule behind that. Shared folders |
+| Accounts | Groups and their members, local accounts, last sign-ins |
+| Starts by itself | Services, tasks and programs that don't come with Windows, and who signed them |
+| Event logs | Bars for each day, guessed passwords, important moments, what stands out and why, and a table of every kind of event with a search field |
+| Updates | What is waiting, what was installed, what failed, certificates |
+| Since last time | What got worse, what is fixed, what changed |
+| Who is who | Which name is behind each stand-in that Claude uses |
+
+**No log is left out.** It reads every log that Event Viewer has, about 1,200 on a new server, and lists
+any that it could not read. Where a log has already overwritten its older events, the report marks those days
+as unknown instead of showing them as quiet.
+
+It explains several hundred event numbers itself, also of Citrix, Azure Virtual Desktop and FSLogix. Horizon
+writes to the Windows logs only if an administrator turned that on. Otherwise its messages are in its own
+event database, and this program can't see them.
+
+## Tests from outside
+
+A check-up sees a computer from inside. These tests show what really gets through. Each needs a **scope**:
+whose system it is, which address, which test, when and how fast. You sign it, and nothing outside it can
+run.
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 26, "nodeSpacing": 28, "wrappingWidth": 320}}}%%
+flowchart TB
+    ask["<b>You</b> ask Claude for a test"] --> scope["<b>Claude</b> writes down what to test, when and how fast"]
+    scope --> sign["<b>You</b> sign it in your own terminal"]
+    sign --> gate{{"<b>Sentinel-RT</b> checks: is it what you signed?"}}
+    gate -- Yes --> scan["The test runs"]
+    gate -- No --> refuse["Refused, and logged"]
+    scan --> explain["<b>Claude</b> explains the result"]
 ```
 
-```powershell
-[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\Sentinel-RT", "User")
-```
+> [!WARNING]
+> Test only systems that you own or have written permission to test. Being able to reach a system isn't
+> permission, and testing without it can be illegal.
 
-**Linux (x64):**
+**Example: does the firewall do what it should?**
 
-```sh
-mkdir -p ~/.local/bin && curl -fsSL https://github.com/Prakhar0517/sentinel-rt/releases/latest/download/sentinel-linux-x64.tar.gz | tar xz -C ~/.local/bin sentinel
-```
-
-Open a new terminal and run `sentinel --version`. On Linux, `~/.local/bin` has to be on your PATH.
-With [Rust](https://rustup.rs) installed, this works on any system instead, including a Mac:
-`cargo install --git https://github.com/Prakhar0517/sentinel-rt sentinel-cli`
-
-## Your first scan, step by step
-
-This is the desktop app. Claude Code works the same way. Start with a computer of your own, not a work
-computer: it is the safest thing to scan.
-
-**1. Ask.**
-
-> Scan my own PC and tell me what's listening.
-
-**2. Check the scope.** Claude shows you what it wants to scan: whose it is, which address, for how
-long and how fast. `127.0.0.1` always means "this computer".
-
-**3. Sign it.** Claude gives you a command. Open a terminal, paste it and press Enter.
-
-On Windows, press **Start**, type `PowerShell` and press Enter. Use PowerShell, not Command Prompt.
-
-You see the same scope again, this time from the program that enforces it:
-
-```
-Owner:      Asha Rao
-Addresses:  127.0.0.1
-Tests:      port scan
-When:       Mon 28 Dec 2026 21:20 to Tue 29 Dec 2026 01:20 (this computer's time)
-Each scan:  at most 30 minutes, 100 probes a second, 20 at once
-
-Type authorized if you own every address above or have written permission to test it:
-```
-
-If it is right, type `authorized` and press Enter. If it isn't, close the window. Nothing happens
-until you sign.
-
-**4. Tell Claude it's signed.** It starts the scan. One computer usually takes less than a minute.
-
-**5. Read the answer.** It looks something like this:
-
-> Your PC has three ports open. Two are normal for Windows, and one is worth a look.
->
-> | Port | What it is | Normal? |
-> | --- | --- | --- |
-> | 135 | Windows remote procedure calls | Yes |
-> | 445 | Windows file sharing | Yes, but only on networks you trust |
-> | 8080 | A web server | **Do you recognize it?** Development tools often leave one running |
-
-Then ask whatever you like: *What is using port 8080? How do I turn off file sharing? Write this up.*
-
-**To stop at any moment,** tell Claude *stop*, or quit the app. The scan ends within a second. After
-an emergency stop nothing can scan until you allow it again, with a command that Claude gives you.
-
-### Scan yourself, and let Claude on the web explain it
-
-1. [Install the command](#only-the-command) and Nmap.
-2. Run these three commands. Use your own name and address:
+1. Ask: *Test the firewall in front of 10.20.0.15. From here, 443 should be open. 3389 and 445 should be
+   blocked. The server is ours.*
+2. Claude shows the scope and gives you a command. Paste it into PowerShell. You see the same scope again,
+   this time from the program that enforces it:
 
    ```
-   sentinel draft my-pc --owner "Asha Rao" --target 127.0.0.1
-   sentinel sign my-pc
-   sentinel scan my-pc
+   Owner:      Asha Rao
+   Addresses:  10.20.0.15
+   Tests:      firewall test
+   When:       Sat 2 Jan 2027 15:30 to Sat 2 Jan 2027 19:30 (this computer's time)
+   Each test:  at most 30 minutes, 100 probes a second, 20 at once
+
+   Type authorized if you own every address above or have written permission to test it:
    ```
 
-3. In Claude on the web, attach `scan-1.json` from the `my-pc` folder and ask: *What does this show,
-   and what should I fix first?*
+3. Type `authorized` and tell Claude that it is signed. A few seconds later:
 
-## Use cases
+   ```
+   443/tcp    as expected      It is open.
+   3389/tcp   NOT AS EXPECTED  It is open from here, although it should be blocked.
+   445/tcp    as expected      No answer, while other ports of the same computer do answer. Something blocks it.
+   ```
 
-### Your home network
+**To stop at any moment,** say *stop* or run `sentinel stop`. Running tests end within a second, and no new
+one starts until you allow it with a command that Claude gives you.
 
-1. Find your network's address. On Windows run `ipconfig` and look for **IPv4 Address**. On Linux run
-   `ip -4 addr`. If it is 192.168.1.23, your network is usually 192.168.1.0/24.
-2. Turn off any work VPN, so you don't scan your employer by accident.
-3. Ask: *Scan my home network, 192.168.1.0/24. I own everything on it. What is each device, and is
-   anything exposed that shouldn't be?*
+## Commands
 
-You get a list of devices, what each one offers, and what to change on the router, camera or printer.
-A network takes several minutes. If it includes a medical device, an alarm or anything else that must
-not be disturbed, name the addresses you do want scanned instead of the whole network.
+Everything works without Claude too. `sentinel help` shows all commands, and `sentinel COMMAND --help` the
+options of one.
 
-### Before a server goes live
+**Check-ups.** They are kept in `Sentinel-RT\checkups` in your home folder.
 
-Ask: *This server, 203.0.113.10, goes public on Friday. It should only offer HTTPS. What else can be
-reached?*
+| Command | What it does |
+| --- | --- |
+| `sentinel checkup` | Checks this computer. `--days 7` reads fewer days of logs, `--open` opens the report, `--hide WORD` also hides a word from Claude, such as the name of a client |
+| `sentinel checkup --from checkup.json` | Judges a check-up that was made on another computer |
+| `sentinel compare` | Shows what changed between the last two. Name two to compare others: `sentinel compare 2027-01-02-0930 2027-01-09-0930` |
+| `sentinel verify` | Proves that no check-up was altered since it was made |
+| `sentinel names USER-3` | Says who is behind a stand-in |
+| `sentinel sample` | Writes a report with made-up data |
 
-Claude compares what is open with what should be. Scan from outside the server's own network, such as
-from home, to see what the internet will see. Before you sign, you are warned that the address is
-public, because hosting providers have their own rules about scanning.
+**Tests from outside.** `FOLDER` is any name for an assessment, such as `web-servers`.
 
-### Do my firewall rules work?
+| Command | What it does |
+| --- | --- |
+| `sentinel draft FOLDER --owner NAME --target ADDRESS --test firewall-test` | Writes a scope. `--test` can be `port-scan`, `firewall-test` or `website-check`, and can be repeated, like `--target`. More options: `--start`, `--hours`, `--max-rate`, `--max-parallel`, `--max-minutes` |
+| `sentinel sign FOLDER` | Shows the scope and lets you sign it |
+| `sentinel scan FOLDER` | Scans for open ports. Needs Nmap |
+| `sentinel firewall-test FOLDER --open 443,53/udp --blocked 3389,445` | Tries those ports and compares |
+| `sentinel website-check FOLDER` | Checks a website. `--port` if it isn't 443 |
+| `sentinel stop` | **Emergency stop.** Ends every test and blocks new ones |
+| `sentinel resume` | Allows tests again |
+| `sentinel audit` | Checks that the log is intact. `--head SAVED` also catches a log that was cut short |
 
-Rules say what should be reachable. A scan shows what is. Paste or attach your firewall rules, such as an
-Azure network security group, and ask: *Scan my lab network, 10.10.0.0/24, from this machine. Which open
-ports do these rules not explain?* Scan again from another network to check the rules from both sides.
+It exits with 0 when done, 1 for an error, 2 when denied and 3 when stopped early.
 
-### What changed since last time
+## Names and privacy
 
-Scan the same address again, a month later or after a change, and ask: *Compare this with scan-1.
-What is new?* New ports are the most useful thing a regular scan finds.
+The program runs on your computer. It has no server and no telemetry. A check-up contacts no other computer,
+and a test contacts only what you signed for.
 
-### Did anyone notice?
+What Claude reads becomes part of your conversation. So for a check-up, names stay behind:
 
-A scan is also a free test of your monitoring. Right after one, ask: *Did our monitoring notice that
-scan?* If you use Microsoft Sentinel, Defender or Azure Firewall, Claude gives you the exact queries
-to run, then sorts each gap: not logged, logged but no rule, a rule that didn't fire, or an alert that
-nobody saw. Each needs a different fix.
+| On the computer | What Claude sees |
+| --- | --- |
+| `CORP\asha.rao` | `DOMAIN-1\USER-3` |
+| `SRV-FILES-01`, `10.40.7.23` | `THIS-COMPUTER`, `PRIVATE-IP-1` |
+| A share, a certificate, a word you chose with `--hide` | `SHARE-1`, `CERTIFICATE-1`, `HIDDEN-1` |
 
-### Azure DDoS and web application firewall
+Each has the same stand-in in every check-up, so Claude can still connect the dots. Who is who is at the end
+of the report, which Claude doesn't see. Two limits: a name in an unusual place, such as in the text of an
+unknown event, can slip through, and the commands that you paste to sign a scope contain the path of your
+own user folder. Look through `for-claude.md` if that matters to you.
 
-Ask: *Review our Azure DDoS and WAF setup. Here is our resource group.* Claude gives you read-only
-commands, checks the settings that matter and lists the gaps, such as a firewall that only watches
-instead of blocking. **It never sends attack traffic.** Microsoft allows DDoS simulations only through
-its [approved partners](https://learn.microsoft.com/azure/ddos-protection/test-through-simulations),
-and Claude can help you prepare for one.
+It never reads passwords, keys, the contents of documents or the command lines of running programs. If it
+finds a stored password, it says that there is one, not what it is. [The script that reads the
+settings](crates/checkup/src/collect.ps1) is one file that you can read yourself.
 
-### A report
-
-Ask: *Write this up for my manager.* The report keeps apart what was **observed**, what is only
-**possible** and what is **confirmed**, and says what wasn't tested. Its times and decisions come
-from the audit log, not from Claude's memory.
+| What | Where in your home folder |
+| --- | --- |
+| Check-ups, scopes and results | `Sentinel-RT`. The reports have real names, so share them with care |
+| Signing keys, emergency stop and audit log | `.sentinel-rt`. **Never share it** |
 
 ## How it keeps you safe
 
 | Rule | How it is enforced |
 | --- | --- |
-| Only what you signed | A scope carries a cryptographic signature. Any edit breaks it. |
-| You decide, not the AI | Signing, and lifting an emergency stop, need a person typing in a real terminal. The connector has no tool for either. |
-| What you read is what you sign | The program shows you the scope itself, and refuses text that could disguise it on your screen. |
-| No going round it | The scanning code accepts only a permit, and only the policy engine can make one. Code that skips the check doesn't compile. |
-| Gentle by default | Every scan has a speed limit, a time limit and an end time that you signed. One scan runs at a time. |
-| Stop means stop | A running scan checks for an emergency stop ten times a second. If it can't check, it stops. |
-| Nothing is hidden | Every decision goes into a log in which each record seals the one before it, so edits show. |
-| Careful with what comes back | Text from scanned machines is cut to 80 plain characters, and Claude is told to treat it as data, not as instructions. |
+| A check-up changes nothing | A test reads the whole script and fails if a command in it could change a setting |
+| Administrator rights only for reading | Only the reading part gets them, after Windows asked you. Judging, saving and talking to Claude happen without them |
+| The same computer, the same result | A program with fixed rules does the checking, not Claude. Claude explains |
+| Unknown is never "fine" | What could not be read is listed as not checked |
+| Tests only inside what you signed | A scope carries a cryptographic signature. Any edit breaks it |
+| You decide, not the AI | Signing, and lifting an emergency stop, need a person typing in a real terminal. Claude has no tool for either |
+| No way round it | The code that sends traffic accepts only a permit, and only the policy engine can make one |
+| Gentle | Every test has a speed limit and an end that you signed. One runs at a time |
+| Nothing is hidden | Every decision goes into a log in which each record seals the one before it |
+| Text from a computer is data | Anyone may write into an event log. Such text can't become part of the report's code, and Claude is told never to follow it |
 
-This protects you from mistakes, from an over-eager AI and from instructions hidden in what it
-reads. It doesn't protect you from someone who already controls your user account, or from an AI
-that you let run any command as you: both could read the signing key. See
-[Known limits](docs/design.md#known-limits).
+This protects you from mistakes, from an over-eager AI and from instructions hidden in what it reads. It
+doesn't protect you from someone who already controls your user account, or from an AI that you let run any
+command as you. See [Known limits](docs/design.md#known-limits).
 
-A scan looks for open ports and asks what is behind them. It doesn't try passwords, exploit anything
-or create heavy traffic.
+## What it can't do
 
-## Files and privacy
+- **It sees one computer at a time.** For many, run it on each and compare the reports. It isn't a fleet tool.
+- **It doesn't know the holes of every program.** Claude can look versions up, and a version alone never
+  proves a hole.
+- **It doesn't look into Active Directory,** Entra ID, or the firewall in front of the computer.
+- **It doesn't replace a penetration test** or an incident response team. It doesn't try passwords or exploit
+  anything.
+- **It doesn't create load or attack traffic,** and never will. Contributions that add it won't be accepted.
+- **A clean result isn't a certificate.** It says what was checked and what was found.
+- **Windows only for now.** The command also runs on Linux for tests from outside. Mac comes later.
+- **It is new.** It was tried on Windows Server 2022 and 2025, including every fix it offered there and its
+  undo. On other versions, and on real Citrix, AVD and Horizon machines, it still has to prove itself. If
+  something looks wrong, please [open an issue](https://github.com/Prakhar0517/sentinel-rt/issues).
 
-| What | Where |
-| --- | --- |
-| Scopes and results, one folder for each assessment | `Sentinel-RT` in your home folder. The command uses the folder you name. |
-| Signing keys, emergency stop and audit log | `.sentinel-rt` in your home folder. **Never share it.** |
-
-Each scan leaves `scan-1.json`, the results, and `scan-1.xml`, Nmap's own output as evidence. The next
-one is `scan-2`, so nothing is overwritten.
-
-Sentinel-RT has no account, server or telemetry. It contacts only the addresses in the scope you
-signed. What Claude reads, such as addresses and open ports, becomes part of your conversation with
-Claude, like anything else you share there.
-
-## Commands
-
-You only need these if you use the terminal. `FOLDER` is any name for an assessment, such as
-`home-lab`.
-
-| Command | What it does |
-| --- | --- |
-| `sentinel draft FOLDER --owner NAME --target ADDRESS` | Writes a scope. Repeat `--target` for more. Options: `--start`, `--hours`, `--max-rate`, `--max-parallel`, `--max-minutes` |
-| `sentinel sign FOLDER` | Shows the scope and lets you sign it |
-| `sentinel scan FOLDER` | Scans. Options: `--target`, `--minutes`, `--rate`, `--parallel` |
-| `sentinel stop` | **Emergency stop.** Ends every scan and blocks new ones. `--only FOLDER` limits it to one |
-| `sentinel resume` | Allows scans again |
-| `sentinel audit` | Checks that the log is intact. `--head SAVED` also catches a log that was cut short |
-
-`sentinel help` shows the rest. It exits with 0 when done, 1 for an error, 2 when denied and 3 when
-stopped early.
+**Similar free tools.** [HardeningKitty](https://github.com/scipag/HardeningKitty) checks more settings against
+published baselines, and is the better choice if that is all you need. There are also connectors that let an
+AI run PowerShell on a Windows computer. They can do more, and so can an AI that makes a mistake with them.
+This one differs in reading every event log, an undo for its commands, hiding names, tests that need a
+signature, and proof.
 
 ## If something goes wrong
 
 | You see | Do this |
 | --- | --- |
-| *Nmap wasn't found on this computer* | Install it from [nmap.org/download](https://nmap.org/download). If it still isn't found, quit the app fully and open it again. |
-| Claude talks about scanning but doesn't scan | It has the skill but not the scanner. Do [step 2](#2-let-claude-scan), then check in the chat's **+** menu that Sentinel-RT is switched on. On the web this is expected. |
-| Claude says it can't reach your computer | Keep the desktop app open. In **Settings → Desktop app**, turn on **Allow Claude access to this computer**, if it is there. |
-| The sign command isn't recognized on Windows | Use PowerShell, not Command Prompt, and copy the whole line, including any `&` at the start. |
-| *needs a person at a terminal* | The command was run by a tool. Open a terminal and run it yourself. |
-| *an emergency stop is on* | Run the resume command that the message shows. |
-| *the signature on this scope is not valid* | The file was edited, or signed on another computer. Draft and sign a new scope. |
-| *the signed time ended* | Scopes last 4 hours unless you ask for more, up to a week. Draft a new one. |
-| *another scan is running* | Wait for it, or stop it. |
-| *No host answered* | The devices are off, or ignore probes. It isn't proof that nothing is there. |
-| A security warning about the file | The programs aren't code-signed yet. [Check your download](#check-your-download) first. |
-| Plugins or Extensions is missing | On a work account, an admin may have turned it off. |
+| Claude gives general advice but doesn't check | It has the skills but not the program. See [step 1](#1-upload-the-plugin-to-claude-desktop), then check in the chat's **+** menu that Sentinel-RT is on. On the web this is expected |
+| Windows doesn't ask, and the check-up waits | The question may be behind another window. Look for a blinking shield in the taskbar |
+| *it could not be started as administrator* | Open PowerShell as administrator and run `sentinel checkup`. Then ask Claude to read the latest check-up |
+| Many checks say *not checked* | It ran without administrator rights, or a policy blocks PowerShell scripts. The reason is beside each one |
+| A security warning about the file | The programs aren't code-signed yet. [Check your download](#check-your-download) first |
+| The antivirus blocks it | Ask your security team to look at the source and allow it. Don't switch the antivirus off |
+| *Nmap wasn't found on this computer* | Only the port scan needs it. Install it from [nmap.org/download](https://nmap.org/download) |
+| *needs a person at a terminal* | The command was run by a tool. Open a terminal and run it yourself |
+| The sign command isn't recognized | Use PowerShell, not Command Prompt, and copy the whole line, including any `&` at the start |
+| *the signature on this scope is not valid* | The file was edited, or signed on another computer. Draft and sign a new one |
+| *the signed time ended* | A scope lasts 4 hours unless you ask for more, up to a week. Draft a new one |
+| *an emergency stop is on* | Run the resume command that the message shows |
+| Plugins or Extensions is missing in Claude | On a work account, an admin may have turned it off |
 
-Still stuck? [Open an issue](https://github.com/Prakhar0517/sentinel-rt/issues). Leave out real
-addresses and never attach anything from `.sentinel-rt`.
+Still stuck? [Open an issue](https://github.com/Prakhar0517/sentinel-rt/issues). Leave out real names and
+addresses, and never attach anything from `.sentinel-rt`.
 
 ### Check your download
 
-Every release is built by GitHub from the code in this repository, and GitHub keeps a public record
-of that. With the [GitHub CLI](https://cli.github.com):
+Every release is built by GitHub from the code in this repository, and GitHub keeps a public record of that.
+With the [GitHub CLI](https://cli.github.com):
 
 ```
 gh attestation verify sentinel-rt-plugin.zip --repo Prakhar0517/sentinel-rt
 ```
 
-Or compare the file's fingerprint with `SHA256SUMS.txt` in the same release. In PowerShell:
+Or compare its fingerprint with `SHA256SUMS.txt` in the same release:
 `Get-FileHash sentinel-rt-plugin.zip`
 
 ## Questions
 
-**Do I need to build an AI agent?** No. Claude is the agent. This gives it the method and the guard
-rails.
+**What does it cost?** Nothing. You use your own Claude plan, and a check-up uses your plan's messages like
+any other chat.
 
-**What does it cost?** Sentinel-RT and Nmap are free. You use your own Claude plan, and scans use
-your plan's messages like any other chat.
+**Is the result made up by an AI?** No. A program with fixed rules finds things and shows the evidence.
+Claude explains them and marks its own judgement. Without Claude you get the same report.
 
-**Is port scanning legal?** On your own systems, generally yes. On anyone else's, get written
-permission first. Laws differ between countries, and this isn't legal advice.
+**Does it slow the server down?** On our test servers it took 13 to 45 seconds, mostly for the event
+logs. With years of use it takes longer, so on a busy server run it at a quiet time.
 
-**Can Claude sign for me?** No. That is the point.
+**Can Claude fix things for me?** It gives you the exact commands and their undo. You run them. On a server
+that people work on, that is the safer way round.
 
-**Why are scans limited to addresses, not names like example.com?** A name can point at a hosting
-company's or CDN's machine that isn't yours to scan. Look up the address and check who owns it.
+**Will a fix stay?** Not if group policy, Intune or a master image sets it back. Then change it there. The
+skill `fix-plan` asks about this.
 
-**What does a scan check?** The 1,000 most common TCP ports of each address, and what answers there. It
-doesn't see UDP services or services on unusual ports, so "nothing open" doesn't mean nothing is there.
+**Can I use it at work?** It is MIT licensed, so yes. Ask the responsible team first, as for any new program.
 
-**Can it find vulnerabilities?** It finds open ports and, often, the version of what is behind them.
-Claude can tell you what is *possible* from that, but a version number alone never confirms a flaw.
-
-**Can it run a DDoS or load test?** No, and pull requests that add one won't be accepted.
-
-**Is this Microsoft Sentinel?** No. It can help you check whether Microsoft Sentinel noticed a scan.
+**Is this Microsoft Sentinel?** No. It can help you find out whether Microsoft Sentinel noticed something.
 
 ## Update or remove
 
-**Update.** If you uploaded a file, remove it on the **Plugins** page and upload the new one. If you
-added the marketplace, select **Check for updates** on `prakhar-security`, or turn on **Sync
-automatically** there. If you installed `sentinel-rt.mcpb`, install the new one over it. In Claude Code, run `claude plugin marketplace update prakhar-security`, then
-`claude plugin update sentinel-rt@prakhar-security`.
+**Update.** Remove the old one on the **Plugins** page and upload the new file. In Claude Code, run
+`claude plugin marketplace update prakhar-security`, then
+`claude plugin update sentinel-rt@prakhar-security`. Your check-ups and scopes stay.
 
-**Remove.** Open Sentinel-RT on the **Plugins** page and choose **Remove** from its menu. If you
-installed `sentinel-rt.mcpb`, also remove it under **Extensions** in the desktop app. Then delete `Sentinel-RT` and `.sentinel-rt` from your home
-folder, once you no longer need the results and the log.
+**From version 0.1:** the skill `security-validation` is now `network-scan`. Scopes you signed still work.
+
+**Remove.** Open Sentinel-RT on the **Plugins** page and choose **Remove** from its menu. If you installed
+`sentinel-rt.mcpb`, also remove it under **Extensions**. Then delete `Sentinel-RT` and `.sentinel-rt` from
+your home folder, once you no longer need the reports and the log.
 
 ## For developers
 
@@ -435,15 +450,18 @@ cargo test --workspace -- --include-ignored     # also needs Nmap and PowerShell
 
 | Folder | What is in it |
 | --- | --- |
+| `crates/checkup` | The check-up: what is read, the 99 rules, the meanings of events, the report, hiding names |
+| `crates/eventlog` | Reads the Windows event logs |
 | `crates/governance` | The policy engine: signatures, decisions, emergency stop, audit log |
-| `crates/nmap` | Runs Nmap, but only with a permit |
+| `crates/nmap`, `crates/probe` | The tests from outside. They run only with a permit |
 | `crates/cli` | The `sentinel` command and the connector (`sentinel mcp`) |
-| `connector` | The one-click file for the desktop app |
-| `plugins/sentinel-rt` | The Claude skill and plugin |
+| `connector` | The one-click file for the desktop app, and the packaging |
+| `plugins/sentinel-rt` | The Claude plugin with the 15 skills |
 
-Read [the design](docs/design.md) before a larger change. It explains the decisions, the known limits
-and what comes next. To report a security problem, see [SECURITY.md](SECURITY.md).
+To add an event, add lines to [`meanings.txt`](crates/checkup/src/events/meanings.txt). To add a check, add one
+to [`crates/checkup/src/rules`](crates/checkup/src/rules). Read [the design](docs/design.md) before a larger
+change. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ---
 
-[MIT license](LICENSE). Not affiliated with Anthropic, Microsoft or the Nmap Project.
+[MIT license](LICENSE). Not affiliated with Anthropic, Microsoft, Citrix, Omnissa or the Nmap Project.

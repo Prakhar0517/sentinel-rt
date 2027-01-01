@@ -21,10 +21,13 @@ clap = { version = "4.6.10", features = ["derive"] }
 ctrlc = { version = "3.5.4", features = ["termination"] }
 jiff = "1.1.1"
 rmcp = { version = "3.17.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
+sentinel-checkup = { path = "../checkup" }
 sentinel-governance = { path = "../governance" }
 sentinel-nmap = { path = "../nmap" }
+sentinel-probe = { path = "../probe" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+sha2 = "0.10.9"
 tokio = { version = "1.55.1", features = ["rt", "time", "sync"] }
 
 [dev-dependencies]

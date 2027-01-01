@@ -15,12 +15,15 @@ pub fn command(state: &State, args: &[&str]) -> Result<String> {
     if Path::new(&typed).components().count() == 1 {
         return Ok(join("sentinel", &args, cfg!(windows)));
     }
-    // Resolved, because an app from the Microsoft Store sees its files at a
-    // path that doesn't exist for other programs.
+    Ok(join(&this_program()?, &args, cfg!(windows)))
+}
+
+/// Where this program is, for other programs. Resolved, because an app from the
+/// Microsoft Store sees its files at a path that doesn't exist for the others.
+pub fn this_program() -> Result<String> {
     let program = std::env::current_exe()?.canonicalize()?.display().to_string();
     // Windows writes a resolved path as \\?\C:\..., which PowerShell can't run.
-    let program = program.strip_prefix(r"\\?\").unwrap_or(&program);
-    Ok(join(program, &args, cfg!(windows)))
+    Ok(program.strip_prefix(r"\\?\").unwrap_or(&program).to_owned())
 }
 
 fn join(program: &str, args: &[&str], powershell: bool) -> String {

@@ -100,6 +100,23 @@ impl Assessment {
             .collect()
     }
 
+    /// Firewall tests and website checks that were saved, such as `firewall-1`.
+    pub fn results(&self) -> Vec<String> {
+        let exists = |name: &String| self.dir.join(name).with_extension("json").exists();
+        ["firewall", "website"]
+            .into_iter()
+            .flat_map(|kind| (1..).map(move |n| format!("{kind}-{n}")).take_while(exists))
+            .collect()
+    }
+
+    /// The next free name of a kind, such as `firewall-2`, and its file. Call
+    /// it while holding the scan slot.
+    pub fn next_result(&self, kind: &str) -> (String, PathBuf) {
+        let file = |n: u32| self.dir.join(format!("{kind}-{n}.json"));
+        let n = (1..).find(|n| !file(*n).exists()).unwrap_or(1);
+        (format!("{kind}-{n}"), file(n))
+    }
+
     /// Call it while holding the scan slot, so two scans can't get one name.
     pub fn next_scan(&self) -> ScanFiles {
         self.scan(&format!("scan-{}", self.scans().len() + 1))

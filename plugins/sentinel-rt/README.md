@@ -1,19 +1,27 @@
 # Sentinel-RT
 
-Ask Claude what is exposed on your own computers and network. It can only scan what you signed for.
+Is this Windows server secure, and can you prove it? Ask Claude.
 
-- **The skill**, `security-validation`, teaches Claude to agree a scope, explain open ports, check
-  whether your monitoring noticed, review Azure DDoS and WAF settings, and write the report. It works
-  in every Claude app.
-- **The scanner** is a small program that runs on your computer and uses
-  [Nmap](https://nmap.org/download), which you install yourself. It runs a scan only inside a scope
-  that you signed in your own terminal. The desktop app and Claude Code start it by themselves. If you
-  added the plugin from GitHub, they download it from this project's release first.
+- **15 skills** teach Claude to check a Windows computer, explain its event logs, test systems from outside,
+  plan the fixes and write the report. They work in every Claude app.
+- **A small program** runs on your computer and does the checking: 99 checks and every event log of the last
+  30 days. It changes nothing. Names of people and computers stay there: Claude sees stand-ins such as
+  USER-1.
+- **Tests from outside**, such as a port scan or a firewall test, run only within a scope that you signed in
+  your own terminal. Only the port scan needs another program, [Nmap](https://nmap.org/download).
 
-It keeps scopes and results in `Sentinel-RT` and its keys and audit log in `.sentinel-rt`, both in
-your home folder. It contacts only the addresses you signed for and sends nothing anywhere else.
+The desktop app and Claude Code start the program by themselves. If you added the plugin from GitHub, they
+download it from this project's release first. It keeps check-ups, scopes and results in `Sentinel-RT`, and
+its keys and audit log in `.sentinel-rt`, both in your home folder. It sends nothing anywhere except to the
+addresses you signed for.
 
-Scan only systems you own or have written permission to test. On a work computer, ask your IT team
-first, even to scan that computer itself.
+Test only systems you own or have written permission to test. On a computer of your employer or a client, ask
+the responsible team first.
+
+To install it in Claude Code:
+
+```
+/plugin install sentinel-rt --marketplace Prakhar0517/sentinel-rt
+```
 
 Start here: [the full guide](https://github.com/Prakhar0517/sentinel-rt#readme).

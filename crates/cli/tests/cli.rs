@@ -676,3 +676,93 @@ fn a_real_scan_finds_a_real_service() {
     let said = computer.ok(&["scan", "lab"]);
     assert!(said.contains("8088/tcp"), "{said}");
 }
+
+// ---- The firewall test and the website check
+
+/// A scope for one kind of test, drafted by the program and signed by the library.
+fn signed_for(test: &str, target: &str) -> Computer {
+    let computer = Computer::new();
+    computer.ok(&["draft", "lab", "--owner", "Prakhar", "--target", target, "--test", test]);
+    computer.sign("lab");
+    computer
+}
+
+#[test]
+fn a_scope_says_which_tests_it_is_for() {
+    let computer = Computer::new();
+    let mut args = vec!["draft", "lab", "--owner", "Prakhar", "--target", "10.0.0.5"];
+    args.extend(["--test", "firewall-test", "--test", "port-scan"]);
+    let said = computer.ok(&args);
+    assert!(said.contains("port scan, firewall test"), "{said}");
+    let grant: AuthorizationGrant = computer.read("lab/scope.json");
+    assert_eq!(grant.test_types, [TestType::Recon, TestType::FirewallTest].into());
+}
+
+#[test]
+fn a_name_is_only_for_a_website_check() {
+    let computer = Computer::new();
+    let draft = |test: &str, target: &str| {
+        computer.run(&["draft", "lab", "--owner", "Me", "--target", target, "--test", test])
+    };
+    assert!(draft("website-check", "shop.example").status.success());
+    for (test, target, reason) in [
+        ("port-scan", "shop.example", "not the name"),
+        ("firewall-test", "shop.example", "not the name"),
+        ("firewall-test", "10.0.0.0/24", "one address at a time"),
+        ("website-check", "10.0.0.0/24", "one address at a time"),
+        ("flood", "10.0.0.5", "possible values"),
+    ] {
+        let out = draft(test, target);
+        assert!(!out.status.success(), "{test} {target} was accepted");
+        assert!(text(&out).contains(reason), "{test} {target}: {}", text(&out));
+    }
+}
+
+#[test]
+fn a_firewall_test_compares_what_it_sees_with_what_should_be() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let open = listener.local_addr().unwrap().port().to_string();
+    let computer = signed_for("firewall-test", "127.0.0.1");
+    let said = computer.ok(&["firewall-test", "lab", "--open", &open]);
+    assert!(said.contains("as expected"), "{said}");
+    assert!(said.contains("this computer itself"), "says that this proves little: {said}");
+    let said = computer.ok(&["firewall-test", "lab", "--blocked", &open]);
+    assert!(said.contains("NOT AS EXPECTED"), "{said}");
+    assert!(computer.path("lab/firewall-1.json").exists());
+    assert!(computer.path("lab/firewall-2.json").exists());
+    let log = fs::read_to_string(computer.path(".sentinel-rt/audit.jsonl")).unwrap();
+    assert!(log.contains("firewall_test") && log.contains("job_finished"));
+}
+
+#[test]
+fn a_firewall_test_needs_its_own_signature() {
+    let scan_only = Computer::with_signed_scope(&["127.0.0.1"]);
+    let out = scan_only.run(&["firewall-test", "lab", "--open", "443"]);
+    assert_eq!(out.status.code(), DENIED);
+    assert!(text(&out).contains("doesn't allow this kind of test"), "{}", text(&out));
+    let computer = signed_for("firewall-test", "127.0.0.1");
+    let out = computer.run(&["firewall-test", "lab", "--open", "443", "--target", "127.0.0.9"]);
+    assert_eq!(out.status.code(), DENIED, "{}", text(&out));
+    assert!(computer.fails(&["firewall-test", "lab"]).contains("at least one port"));
+    assert!(computer.fails(&["firewall-test", "lab", "--open", "x"]).contains("not a port"));
+}
+
+#[test]
+fn a_website_check_says_what_it_found() {
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let computer = signed_for("website-check", "localhost");
+    let said = computer.ok(&["website-check", "lab", "--port", &port.to_string()]);
+    assert!(said.contains("WEB-01") && said.contains("no connection"), "{said}");
+    assert!(computer.path("lab/website-1.json").exists());
+    let out = Computer::with_signed_scope(&["127.0.0.1"]).run(&["website-check", "lab"]);
+    assert_eq!(out.status.code(), DENIED, "{}", text(&out));
+}
+
+#[test]
+fn an_emergency_stop_blocks_the_new_tests_too() {
+    let computer = signed_for("firewall-test", "127.0.0.1");
+    computer.ok(&["stop"]);
+    let out = computer.run(&["firewall-test", "lab", "--open", "443"]);
+    assert_eq!(out.status.code(), DENIED);
+    assert!(text(&out).contains("emergency stop"), "{}", text(&out));
+}

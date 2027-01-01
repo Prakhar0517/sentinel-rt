@@ -1,6 +1,8 @@
 //! A private computer for each test: its own home folder, and a stand-in for Nmap.
 #![allow(clippy::unwrap_used, clippy::panic, dead_code)]
 
+pub mod app;
+
 use std::{
     fs,
     io::Write,

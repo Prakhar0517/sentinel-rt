@@ -3,7 +3,6 @@
 use std::{
     fs, io,
     path::Path,
-    process::Child,
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -23,7 +22,7 @@ use crate::{assessment::ScanFiles, files::write_new_json, scope};
 
 /// How often a running scan checks for a stop. Some apps allow a program less
 /// than half a second to shut down.
-const POLL: Duration = Duration::from_millis(100);
+pub const POLL: Duration = Duration::from_millis(100);
 
 /// What someone asked for. Anything left out falls back to the signed scope.
 #[derive(Default)]
@@ -65,6 +64,7 @@ const SLACK: u64 = 2;
 /// Call it just before asking, because it may use all the time that is left.
 pub fn request(
     authorization: &SignedAuthorization,
+    test_type: TestType,
     wanted: &Wanted,
     requested_by: &str,
 ) -> Result<JobRequest> {
@@ -72,10 +72,10 @@ pub fn request(
     let target = match (&wanted.target, grant.targets.first()) {
         (Some(target), _) => target.trim().parse()?,
         (None, Some(only)) if grant.targets.len() == 1 => only.clone(),
-        _ => anyhow::bail!("say which of these to scan: {}", scope::targets(grant)),
+        _ => anyhow::bail!("say which of these to test: {}", scope::targets(grant)),
     };
-    if !sentinel_nmap::supports(&target) {
-        anyhow::bail!("a port scan needs an IP address or CIDR, not the name {target}");
+    if let Some(why) = scope::unusable(test_type, &target) {
+        anyhow::bail!("{why}");
     }
     // By default, whatever time the scope still allows.
     let left = grant.window.end.min(grant.expires_at).secs_since(SystemClock.now());
@@ -85,7 +85,7 @@ pub fn request(
         authorization_id: grant.authorization_id,
         assessment_id: grant.assessment_id,
         requested_by: requested_by.to_owned(),
-        test_type: TestType::Recon,
+        test_type,
         target,
         risk: RiskMode::Safe,
         duration_secs: match wanted.minutes {
@@ -118,8 +118,8 @@ pub fn run(
     let outcome = engine.run(permit, POLL, |permit| {
         let new = |path| fs::OpenOptions::new().write(true).create_new(true).open(path);
         let (output, messages) = (new(&files.evidence)?, new(&files.messages)?);
-        let child = sentinel_nmap::launch(permit, &nmap.program, output, messages)?;
-        Ok(Interruptible { child, interrupted: interrupted.clone() })
+        let job = sentinel_nmap::launch(permit, &nmap.program, output, messages)?;
+        Ok(Interruptible { job, interrupted: interrupted.clone() })
     });
     files.discard_empty()?;
     if let RunOutcome::Stopped(reason) = outcome? {
@@ -163,22 +163,22 @@ pub fn interruption() -> Result<Arc<AtomicBool>> {
     Ok(interrupted)
 }
 
-/// A child process that ends with this program, so it can't carry on with
-/// nothing watching it.
-struct Interruptible {
-    child: Child,
-    interrupted: Arc<AtomicBool>,
+/// A job that ends with this program, so it can't carry on with nothing
+/// watching it.
+pub struct Interruptible<J> {
+    pub job: J,
+    pub interrupted: Arc<AtomicBool>,
 }
 
-impl RunningJob for Interruptible {
+impl<J: RunningJob> RunningJob for Interruptible<J> {
     fn is_finished(&mut self) -> io::Result<bool> {
         if self.interrupted.load(Ordering::SeqCst) {
             return Err(io::Error::other("this program was told to quit"));
         }
-        self.child.is_finished()
+        self.job.is_finished()
     }
 
     fn stop(&mut self) -> io::Result<()> {
-        self.child.stop()
+        self.job.stop()
     }
 }

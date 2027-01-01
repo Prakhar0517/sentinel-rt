@@ -21,6 +21,11 @@ pub enum TestType {
     DdosDefenseValidation,
     /// Read-only check that telemetry and alerts fired.
     DetectionCheck,
+    // New kinds go at the end: the order is part of what was signed.
+    /// A few ordinary connection attempts, to see what a firewall lets through.
+    FirewallTest,
+    /// A handful of ordinary requests to a website, as a browser would send.
+    WebsiteCheck,
 }
 
 /// `Safe < Elevated`; the ordering is used by the policy.
@@ -56,9 +61,12 @@ impl TestType {
     /// The least risk this kind of test can honestly be declared at.
     pub fn inherent_risk(self) -> RiskMode {
         match self {
-            Self::Recon | Self::VulnerabilityScan | Self::Validation | Self::DetectionCheck => {
-                RiskMode::Safe
-            }
+            Self::Recon
+            | Self::VulnerabilityScan
+            | Self::Validation
+            | Self::DetectionCheck
+            | Self::FirewallTest
+            | Self::WebsiteCheck => RiskMode::Safe,
             Self::AdversaryEmulation | Self::LoadTest | Self::DdosDefenseValidation => {
                 RiskMode::Elevated
             }

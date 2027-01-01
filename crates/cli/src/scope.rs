@@ -1,13 +1,16 @@
 //! Drafting a scope and describing it to the person who will sign it.
 
-use std::{fs, ops::RangeInclusive};
+use std::{collections::BTreeSet, fs, ops::RangeInclusive};
 
 use anyhow::{Context, Result, bail};
+use clap::ValueEnum;
 use jiff::tz::TimeZone;
+use rmcp::schemars::{self, JsonSchema};
 use sentinel_governance::{
     AssessmentId, AuditEvent, AuthorizationGrant, AuthorizationId, Clock, Limits, RiskMode,
     SystemClock, Target, TestType, TestWindow, Timestamp, sign_authorization,
 };
+use serde::Deserialize;
 
 use crate::{
     assessment::Assessment,
@@ -22,10 +25,35 @@ const MINUTES: RangeInclusive<u64> = 1..=240;
 const RATE: RangeInclusive<u64> = 1..=1000;
 const PARALLEL: RangeInclusive<u64> = 1..=100;
 
+/// The kinds of test that a scope can be drafted for, by the names people type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline, transform = crate::connector::plain_choice)]
+pub enum Kind {
+    /// Which ports are open, and what answers there. Needs Nmap
+    PortScan,
+    /// Whether a firewall lets through what it should, and nothing else
+    FirewallTest,
+    /// How a website is set up: certificate, encryption, headers and cookies
+    WebsiteCheck,
+}
+
+impl From<Kind> for TestType {
+    fn from(kind: Kind) -> Self {
+        match kind {
+            Kind::PortScan => Self::Recon,
+            Kind::FirewallTest => Self::FirewallTest,
+            Kind::WebsiteCheck => Self::WebsiteCheck,
+        }
+    }
+}
+
 /// What someone wants permission for.
 pub struct Wanted {
     pub owner: String,
     pub targets: Vec<String>,
+    /// Only a port scan, if it is empty.
+    pub tests: Vec<Kind>,
     /// With an offset, or else in this computer's time. `None` means now.
     pub start: Option<String>,
     pub hours: u32,
@@ -53,10 +81,16 @@ fn grant(wanted: &Wanted) -> Result<AuthorizationGrant> {
         bail!("say who owns these systems, or who gave written permission to test them");
     }
     within_limits(wanted.hours, wanted.max_minutes, wanted.max_rate, wanted.max_parallel)?;
+    let tests: BTreeSet<TestType> = match wanted.tests[..] {
+        [] => [TestType::Recon].into(),
+        _ => wanted.tests.iter().map(|kind| TestType::from(*kind)).collect(),
+    };
     let target = |text: &String| -> Result<Target> {
         let target: Target = text.trim().parse()?;
-        if !sentinel_nmap::supports(&target) {
-            bail!("a port scan needs an IP address or CIDR, not the name {target}");
+        // Someone must be able to use each address that is signed.
+        let refusals: Vec<_> = tests.iter().filter_map(|test| unusable(*test, &target)).collect();
+        if let (true, Some(why)) = (refusals.len() == tests.len(), refusals.into_iter().next()) {
+            bail!("{why}");
         }
         Ok(target)
     };
@@ -67,7 +101,7 @@ fn grant(wanted: &Wanted) -> Result<AuthorizationGrant> {
         assessment_id: AssessmentId::random(),
         issued_by: wanted.owner.trim().to_owned(),
         targets: wanted.targets.iter().map(target).collect::<Result<_>>()?,
-        test_types: [TestType::Recon].into(),
+        test_types: tests.clone(),
         max_risk: RiskMode::Safe,
         window: TestWindow { start, end },
         limits: Limits {
@@ -79,6 +113,22 @@ fn grant(wanted: &Wanted) -> Result<AuthorizationGrant> {
     };
     grant.validate()?;
     Ok(grant)
+}
+
+/// Why a kind of test can't be done on a target. `None` if it can.
+pub fn unusable(test: TestType, target: &Target) -> Option<String> {
+    let name = test_name(test);
+    match test {
+        TestType::WebsiteCheck | TestType::FirewallTest if target.to_string().contains('/') => {
+            Some(format!("a {name} is for one address at a time, not for the network {target}"))
+        }
+        TestType::WebsiteCheck => None,
+        // A name may point at an address that is shared with others, and may change.
+        _ if target.is_host_name() => {
+            Some(format!("a {name} needs an IP address, not the name {target}"))
+        }
+        _ => None,
+    }
 }
 
 /// The most that any scope may allow, however it was written.
@@ -125,6 +175,10 @@ pub fn targets(grant: &AuthorizationGrant) -> String {
     grant.targets.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")
 }
 
+pub fn tests(grant: &AuthorizationGrant) -> String {
+    grant.test_types.iter().map(|t| test_name(*t)).collect::<Vec<_>>().join(", ")
+}
+
 pub fn limits(limits: Limits) -> String {
     let time = match limits.duration_secs {
         s if s.is_multiple_of(60) => format!("{} minutes", s / 60),
@@ -149,12 +203,11 @@ pub fn warnings(grant: &AuthorizationGrant) -> Vec<String> {
 
 /// The whole scope in plain words. The person signing sees exactly this.
 pub fn describe(grant: &AuthorizationGrant) -> String {
-    let tests: Vec<_> = grant.test_types.iter().map(|t| test_name(*t)).collect();
     let mut text = format!(
-        "Owner:      {}\nAddresses:  {}\nTests:      {}\nWhen:       {}\nEach scan:  {}\n",
+        "Owner:      {}\nAddresses:  {}\nTests:      {}\nWhen:       {}\nEach test:  {}\n",
         grant.issued_by,
         targets(grant),
-        tests.join(", "),
+        tests(grant),
         window(grant),
         limits(grant.limits),
     );
@@ -176,6 +229,8 @@ pub fn test_name(test: TestType) -> &'static str {
         TestType::LoadTest => "LOAD TEST (elevated risk)",
         TestType::DdosDefenseValidation => "DDOS DEFENSE VALIDATION (elevated risk)",
         TestType::DetectionCheck => "detection check",
+        TestType::FirewallTest => "firewall test",
+        TestType::WebsiteCheck => "website check",
     }
 }
 
@@ -205,7 +260,7 @@ pub fn sign(state: &State, assessment: &Assessment) -> Result<()> {
     let signed = sign_authorization(&state.key("authorization")?, grant.clone())?;
     state.audit_log()?.append(SystemClock.now(), &AuditEvent::AuthorizationSigned { grant })?;
     write_new_json(&assessment.authorization_file(), &signed)?;
-    println!("Signed. Scans within this scope are possible until {}.", local(end));
+    println!("Signed. Tests within this scope are possible until {}.", local(end));
     println!("To stop everything before then: {}", terminal::command(state, &["stop"])?);
     Ok(())
 }

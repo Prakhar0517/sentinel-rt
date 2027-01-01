@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "sentinel-rt",
   "display_name": "Sentinel-RT",
-  "version": "0.1.1",
-  "description": "Port scans of systems you own. Claude plans and explains; a scope you signed decides.",
-  "long_description": "Ask Claude what is listening on your computer, home network or servers. Claude drafts a scope, you sign it in your own terminal, and Nmap runs only inside it. An emergency stop ends everything at once, and every decision goes into a tamper-evident log.\n\nYou also need [Nmap](https://nmap.org/download). Scan only systems you own or have written permission to test.",
+  "version": "0.2.0",
+  "description": "Is this Windows computer secure, and can you prove it? 99 checks, every event log, and tests from outside that you sign.",
+  "long_description": "Ask Claude whether this Windows computer is secure. A program reads its settings, accounts, updates, open ports, start-up programs and every event log of the last 30 days, and judges them with 99 fixed rules. Claude explains the result and how to fix each problem, with an undo for every command. It changes nothing, and names of people and computers stay on the computer.\n\nIt can also test systems from outside: a port scan, a firewall test and a website check. Each needs a scope that you signed in your own terminal. An emergency stop ends everything at once, and every decision goes into a tamper-evident log.\n\nOnly the port scan needs another program, [Nmap](https://nmap.org/download). Test only systems you own or have written permission to test.",
   "author": { "name": "Prakhar0517", "url": "https://github.com/Prakhar0517" },
   "repository": { "type": "git", "url": "https://github.com/Prakhar0517/sentinel-rt" },
   "homepage": "https://github.com/Prakhar0517/sentinel-rt",
@@ -12,7 +12,7 @@
   "support": "https://github.com/Prakhar0517/sentinel-rt/issues",
   "license": "MIT",
   "icon": "icon.png",
-  "keywords": ["security", "nmap", "port scan", "network", "authorization"],
+  "keywords": ["security", "windows", "hardening", "event log", "firewall", "port scan", "audit"],
   "server": {
     "type": "binary",
     "entry_point": "server/sentinel.exe",
@@ -26,12 +26,36 @@
   },
   "tools": [
     {
+      "name": "sentinel_rt_start_checkup",
+      "description": "Check how secure this Windows computer is"
+    },
+    {
+      "name": "sentinel_rt_checkup_result",
+      "description": "Wait for a check-up and read its summary"
+    },
+    {
+      "name": "sentinel_rt_read_checkup",
+      "description": "Read one part of a check-up in full"
+    },
+    {
+      "name": "sentinel_rt_find_events",
+      "description": "Search the event logs of a check-up by number, word or stand-in"
+    },
+    {
+      "name": "sentinel_rt_compare",
+      "description": "Show what changed between two check-ups: findings that are new or fixed, and what is different in accounts, programs, ports, rules and settings"
+    },
+    {
+      "name": "sentinel_rt_open_report",
+      "description": "Open the full report of a check-up in the user's browser"
+    },
+    {
       "name": "sentinel_rt_status",
-      "description": "Check that scanning is ready, and list assessments"
+      "description": "List check-ups and assessments, and check that tests are ready"
     },
     {
       "name": "sentinel_rt_draft_scope",
-      "description": "Write a scope for the user to sign: whose systems, which addresses, when and how fast"
+      "description": "Write a scope for the user to sign: whose systems, which addresses, which tests, when and how fast"
     },
     {
       "name": "sentinel_rt_start_scan",
@@ -42,12 +66,24 @@
       "description": "Wait for a scan and read its open ports"
     },
     {
+      "name": "sentinel_rt_firewall_test",
+      "description": "Test whether a firewall does what it should: try a few ports of a system in a signed scope, and compare"
+    },
+    {
+      "name": "sentinel_rt_website_check",
+      "description": "Check how a website in a signed scope is set up: certificate, encryption, protective headers and cookies"
+    },
+    {
+      "name": "sentinel_rt_test_result",
+      "description": "Read a saved firewall test or website check again, such as for a report"
+    },
+    {
       "name": "sentinel_rt_stop",
-      "description": "EMERGENCY STOP: end running scans and block new ones"
+      "description": "EMERGENCY STOP: end every running test from outside and block new ones"
     },
     {
       "name": "sentinel_rt_audit_log",
-      "description": "Read the tamper-evident log of decisions and scans, and check that it is intact"
+      "description": "Read the tamper-evident log of decisions, tests and check-ups, and check that nothing was changed"
     }
   ],
   "compatibility": { "platforms": ["win32", "linux"] }

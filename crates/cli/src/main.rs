@@ -1,11 +1,15 @@
-//! `sentinel`: port scans of systems you own, within a scope you signed.
+//! `sentinel`: checks how secure this computer is, and tests systems you own
+//! within a scope you signed.
 //!
 //! Exit codes: 0 done, 1 error, 2 denied by policy, 3 stopped early.
 
 mod assessment;
+mod checkup;
 mod connector;
+mod elevated;
 mod files;
 mod person;
+mod probe;
 mod scan;
 mod scope;
 mod state;
@@ -19,15 +23,19 @@ use std::{
 
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
+use sentinel_checkup::{Checkup, Pile};
 use sentinel_governance::{
     ApprovalToken, AuditEvent, ChainHead, Clock, Denial, JobRequest, KillScope,
-    SignedAuthorization, SystemClock, issue_approval, verify_chain,
+    SignedAuthorization, SystemClock, TestType, issue_approval, verify_chain,
 };
+use sentinel_probe::firewall::Plan;
 
 use crate::{
     assessment::Assessment,
+    checkup::Checkups,
     files::{read_json, write_new_json},
     person::{confirm, user_name},
+    probe::Tester,
     scan::Ended,
     state::State,
 };
@@ -35,7 +43,8 @@ use crate::{
 const DENIED: u8 = 2;
 const STOPPED_EARLY: u8 = 3;
 
-/// Scan systems you own, within a scope you signed.
+/// Is this computer secure, and can you prove it? Checks Windows computers, and tests
+/// systems you own within a scope you signed.
 #[derive(Parser)]
 #[command(name = "sentinel", version)]
 struct Cli {
@@ -48,6 +57,40 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Check how secure this Windows computer is. Only reads, changes nothing
+    Checkup(CheckupArgs),
+    /// Show what changed between two check-ups
+    Compare {
+        /// The earlier one, by name [default: the one before the last]
+        before: Option<String>,
+        /// The later one, by name [default: the last one]
+        after: Option<String>,
+        /// Where check-ups are kept [default: Sentinel-RT in your home folder]
+        #[arg(long, value_name = "FOLDER")]
+        folder: Option<PathBuf>,
+    },
+    /// Prove that nobody changed a check-up since it was made
+    Verify {
+        /// Only this one, by name [default: all of them]
+        checkup: Option<String>,
+        /// Where check-ups are kept [default: Sentinel-RT in your home folder]
+        #[arg(long, value_name = "FOLDER")]
+        folder: Option<PathBuf>,
+    },
+    /// Show who is behind a stand-in that Claude uses, such as USER-1
+    Names {
+        /// Only this one [default: all of them]
+        stand_in: Option<String>,
+        /// Where check-ups are kept [default: Sentinel-RT in your home folder]
+        #[arg(long, value_name = "FOLDER")]
+        folder: Option<PathBuf>,
+    },
+    /// Write a report with made-up data, to see what one looks like
+    Sample {
+        /// Where to put it [default: Sentinel-RT in your home folder]
+        #[arg(long, value_name = "FOLDER")]
+        folder: Option<PathBuf>,
+    },
     /// Write a scope: whose systems, which addresses, when and how fast
     Draft(DraftArgs),
     /// Read a scope and sign it (needs a person at a terminal)
@@ -57,6 +100,31 @@ enum Cmd {
     },
     /// Scan an address in a signed scope for open ports
     Scan(ScanArgs),
+    /// Try a few ports in a signed scope, to see whether a firewall does what it should
+    FirewallTest {
+        /// The assessment's folder
+        folder: PathBuf,
+        /// Which address to test, if the scope has more than one
+        #[arg(long, value_name = "ADDRESS")]
+        target: Option<String>,
+        /// Ports that should be open, such as 443,53/udp
+        #[arg(long, value_name = "PORTS", value_delimiter = ',')]
+        open: Vec<String>,
+        /// Ports that should be blocked, such as 23,445
+        #[arg(long, value_name = "PORTS", value_delimiter = ',')]
+        blocked: Vec<String>,
+    },
+    /// Check how a website in a signed scope is set up
+    WebsiteCheck {
+        /// The assessment's folder
+        folder: PathBuf,
+        /// Which site to check, if the scope has more than one
+        #[arg(long, value_name = "NAME")]
+        target: Option<String>,
+        /// The port of the site
+        #[arg(long, default_value_t = 443)]
+        port: u16,
+    },
     /// EMERGENCY STOP: end running scans and block new ones
     Stop(SwitchArgs),
     /// Allow scans again after a stop (needs a person at a terminal)
@@ -75,6 +143,17 @@ enum Cmd {
         /// The Nmap program, if it isn't in a usual place
         #[arg(long, value_name = "PROGRAM")]
         nmap: Option<PathBuf>,
+        /// Check-ups judge these saved facts instead of reading this computer
+        #[arg(long, value_name = "FILE", hide = true)]
+        facts: Option<PathBuf>,
+    },
+    /// Read this computer into a file, for the connector, and do nothing else.
+    #[command(hide = true)]
+    Collect {
+        #[arg(long)]
+        days: u32,
+        #[arg(long)]
+        into: PathBuf,
     },
     /// Approve one elevated-risk job, once. No tool needs this yet.
     #[command(hide = true)]
@@ -100,15 +179,37 @@ enum Cmd {
 }
 
 #[derive(Args)]
+struct CheckupArgs {
+    /// How many days of event logs to read
+    #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u32).range(1..=365))]
+    days: u32,
+    /// Where to keep check-ups [default: Sentinel-RT in your home folder]
+    #[arg(long, value_name = "FOLDER")]
+    folder: Option<PathBuf>,
+    /// Judge what was read on another computer: its checkup.json, or what collect.ps1 printed
+    #[arg(long, value_name = "FILE")]
+    from: Option<PathBuf>,
+    /// A word that Claude must not see, such as the name of a client; repeat it for more
+    #[arg(long, value_name = "WORD")]
+    hide: Vec<String>,
+    /// Open the report when it is ready
+    #[arg(long)]
+    open: bool,
+}
+
+#[derive(Args)]
 struct DraftArgs {
     /// A folder for this assessment
     folder: PathBuf,
     /// Who owns the systems, or gave written permission to test them
     #[arg(long)]
     owner: String,
-    /// An IP address or CIDR; repeat it for more
+    /// An IP address or CIDR, or the name of a website; repeat it for more
     #[arg(long = "target", required = true, value_name = "ADDRESS")]
     targets: Vec<String>,
+    /// What may be done there; repeat it for more [default: port-scan]
+    #[arg(long = "test", value_name = "TEST", value_enum)]
+    tests: Vec<scope::Kind>,
     /// When testing may start, such as "2026-12-31 22:00" [default: now]
     #[arg(long, value_name = "TIME")]
     start: Option<String>,
@@ -171,9 +272,51 @@ fn main() -> ExitCode {
 
 fn run(state: State, command: Cmd) -> Result<ExitCode> {
     match command {
+        Cmd::Checkup(args) => look(&state, args)?,
+        Cmd::Compare { before, after, folder } => {
+            differences(&Checkups::new(folder)?, before.as_deref(), after.as_deref())?;
+        }
+        Cmd::Verify { checkup, folder } => {
+            let results = Checkups::new(folder)?.verify(&state, checkup.as_deref())?;
+            for (name, wrong) in &results {
+                println!("{name}: {}", if wrong.is_empty() { "unchanged" } else { wrong });
+            }
+            let bad = results.iter().filter(|(_, wrong)| !wrong.is_empty()).count();
+            if bad > 0 {
+                anyhow::bail!("{bad} of {} can't be trusted", results.len());
+            }
+            println!("They are as they were when they were made.");
+        }
+        Cmd::Names { stand_in, folder } => {
+            let names = Checkups::new(folder)?.names()?;
+            let is_asked =
+                |name: &str| stand_in.as_ref().is_none_or(|s| s.eq_ignore_ascii_case(name));
+            let asked: Vec<_> = names.all().into_iter().filter(|(s, _)| is_asked(s)).collect();
+            if asked.is_empty() {
+                anyhow::bail!("no such stand-in has been used on this computer");
+            }
+            asked.iter().for_each(|(stand_in, name)| println!("{stand_in:<16} {name}"));
+        }
+        Cmd::Sample { folder } => {
+            let report = checkup::write_sample(folder)?;
+            println!("A report with made-up data: {}", report.display());
+        }
         Cmd::Draft(args) => draft(&state, args)?,
         Cmd::Sign { folder } => scope::sign(&state, &Assessment::at(folder)?)?,
         Cmd::Scan(args) => return scan(&state, args),
+        Cmd::FirewallTest { folder, target, open, blocked } => {
+            let plan = Plan::new(&open, &blocked)?;
+            return probe(&state, &folder, |tester| {
+                let ended = tester.firewall(target, &plan)?;
+                finish(&state, &folder, ended, |saved| probe::tell_firewall(&saved.result))
+            });
+        }
+        Cmd::WebsiteCheck { folder, target, port } => {
+            return probe(&state, &folder, |tester| {
+                let ended = tester.website(target, port, 120)?;
+                finish(&state, &folder, ended, |saved| probe::tell_website(&saved.result))
+            });
+        }
         Cmd::Stop(args) => {
             let (scope, folder) = args.scope()?;
             let recorded = stop::stop(&state, scope, &args.name(), &args.reason)?;
@@ -196,7 +339,13 @@ fn run(state: State, command: Cmd) -> Result<ExitCode> {
             println!("The audit log is intact: {} records.", now.records);
             println!("Keep this somewhere else, to prove later that nothing was removed: {now}");
         }
-        Cmd::Mcp { folder, nmap } => connector::serve(state, folder, nmap)?,
+        Cmd::Mcp { folder, nmap, facts } => connector::serve(state, folder, nmap, facts)?,
+        Cmd::Collect { days, into } => {
+            println!("Sentinel-RT reads the settings and event logs of this computer.");
+            println!("It changes nothing, and this window closes by itself.\n");
+            let facts = sentinel_checkup::collect(days, &|what| println!("  {what}"));
+            write_new_json(&into, &facts)?;
+        }
         Cmd::Approve { job, approver, ttl_minutes, out } => {
             approve(&state, &job, &approver, ttl_minutes, &out)?;
         }
@@ -221,6 +370,66 @@ impl SwitchArgs {
     }
 }
 
+fn look(state: &State, args: CheckupArgs) -> Result<()> {
+    let checkups = Checkups::new(args.folder)?;
+    let facts = match args.from {
+        Some(file) => checkup::facts_from(&file)?,
+        None if !cfg!(windows) => {
+            anyhow::bail!(
+                "a check-up reads a Windows computer; here you can only judge a saved one, with --from"
+            )
+        }
+        None => {
+            eprintln!("Checking this computer. This only reads, and changes nothing.");
+            sentinel_checkup::collect(args.days, &|what| eprintln!("  {what}"))
+        }
+    };
+    let result = Checkup::new(facts);
+    let (saved, changes) = checkups.save(state, &result, &args.hide)?;
+    println!("{}: {}", result.computer(), result.summary());
+    for finding in result.pile(Pile::FixNow) {
+        println!("  {:<9} {}", finding.id, finding.title);
+        finding.found.iter().for_each(|line| println!("            {line}"));
+    }
+    if let Some(changes) = &changes {
+        let (worse, fixed) = (changes.broken.len(), changes.fixed.len());
+        let compare = checkups.command(state, &["compare"])?;
+        println!(
+            "Since the last check-up: {worse} got worse, {fixed} fixed. For details: {compare}"
+        );
+    }
+    println!("The report:  {}", saved.report().display());
+    println!("For Claude:  {} (no names in it)", saved.brief().display());
+    if !result.facts.as_administrator() {
+        let again = checkups.command(state, &["checkup"])?;
+        println!(
+            "Some of it can be read only by an administrator. For a complete check-up, open \
+             PowerShell as administrator and run: {again}"
+        );
+    }
+    if args.open {
+        saved.open()?;
+    }
+    Ok(())
+}
+
+fn differences(checkups: &Checkups, before: Option<&str>, after: Option<&str>) -> Result<()> {
+    let after = checkups.find(after)?.load()?;
+    let before = match before {
+        Some(name) => checkups.find(Some(name))?.load()?,
+        None => checkups.before(&after)?.with_context(|| {
+            format!("there is only one check-up of {}, so nothing to compare", after.computer())
+        })?,
+    };
+    let when = |checkup: &Checkup| {
+        let at = checkup.facts.run.as_ref().map(|run| run.at);
+        at.map_or("unknown".to_owned(), |at| at.strftime("%-d %B %Y").to_string())
+    };
+    println!("{}, {} and {}", after.computer(), when(&before), when(&after));
+    checkup::tell(&sentinel_checkup::compare(&before.facts, &after.facts));
+    Ok(())
+}
+
 fn draft(state: &State, args: DraftArgs) -> Result<()> {
     state.ensure()?;
     let assessment = Assessment::at(&args.folder)?;
@@ -229,6 +438,7 @@ fn draft(state: &State, args: DraftArgs) -> Result<()> {
         &scope::Wanted {
             owner: args.owner,
             targets: args.targets,
+            tests: args.tests,
             start: args.start,
             hours: args.hours,
             max_minutes: args.max_minutes,
@@ -255,17 +465,10 @@ fn scan(state: &State, args: ScanArgs) -> Result<ExitCode> {
     let interrupted = scan::interruption()?;
     let engine = state.engine()?;
     let _slot = state.scan_slot()?;
-    let job = scan::request(&authorization, &wanted, &user_name())?;
+    let job = scan::request(&authorization, TestType::Recon, &wanted, &user_name())?;
     let permit = match engine.authorize(&authorization, &job, None) {
         Ok(permit) => permit,
-        Err(denial) => {
-            let code = denied(&job, &denial);
-            let folder = assessment.dir().display().to_string();
-            if let Some(resume) = stop::way_back(state, &denial, &folder)? {
-                println!("Allow scans again with: {resume}");
-            }
-            return Ok(code);
-        }
+        Err(denial) => return refused(state, &assessment, &job, &denial),
     };
     let deadline = scope::local(permit.deadline());
     println!("Permitted. Scanning {}, until {deadline} at the latest.", job.target);
@@ -292,6 +495,63 @@ fn scan(state: &State, args: ScanArgs) -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
     }
+}
+
+/// Runs one small test in the scope of an assessment.
+fn probe(
+    state: &State,
+    folder: &Path,
+    test: impl FnOnce(&Tester) -> Result<ExitCode>,
+) -> Result<ExitCode> {
+    let assessment = Assessment::at(folder)?;
+    let authorization = assessment.authorization()?;
+    let interrupted = scan::interruption()?;
+    let engine = state.engine()?;
+    let _slot = state.scan_slot()?;
+    test(&Tester {
+        engine: &engine,
+        assessment: &assessment,
+        authorization: &authorization,
+        requested_by: &user_name(),
+        interrupted: &interrupted,
+    })
+}
+
+fn finish<T>(
+    state: &State,
+    folder: &Path,
+    ended: probe::Ended<T>,
+    tell: impl FnOnce(&probe::Saved<T>),
+) -> Result<ExitCode> {
+    let assessment = Assessment::at(folder)?;
+    match ended {
+        probe::Ended::Denied(job, denial) => refused(state, &assessment, &job, &denial),
+        probe::Ended::Stopped(reason) => {
+            println!("Stopped early: {}. There are no results.", scan::explain(&reason));
+            Ok(ExitCode::from(STOPPED_EARLY))
+        }
+        probe::Ended::Finished(saved) => {
+            tell(&saved);
+            let file = assessment.dir().join(&saved.name).with_extension("json");
+            println!("Saved: {}", file.display());
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+/// Says why a test was denied, and how to allow tests again if they were stopped.
+fn refused(
+    state: &State,
+    assessment: &Assessment,
+    job: &JobRequest,
+    denial: &Denial,
+) -> Result<ExitCode> {
+    let code = denied(job, denial);
+    let folder = assessment.dir().display().to_string();
+    if let Some(resume) = stop::way_back(state, denial, &folder)? {
+        println!("Allow scans again with: {resume}");
+    }
+    Ok(code)
 }
 
 fn denied(job: &JobRequest, denial: &Denial) -> ExitCode {

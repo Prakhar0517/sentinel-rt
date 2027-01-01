@@ -1,6 +1,6 @@
 {
   "name": "prakhar-security",
-  "description": "Security checks Claude can only run within a scope you signed",
+  "description": "Security verification for Windows computers, with Claude",
   "owner": {
     "name": "Prakhar0517",
     "url": "https://github.com/Prakhar0517"
@@ -9,7 +9,7 @@
     {
       "name": "sentinel-rt",
       "source": "./plugins/sentinel-rt",
-      "description": "Port scans of systems you own. Claude plans, explains and reports; a scope you signed decides."
+      "description": "Is this Windows computer secure, and can you prove it? 99 checks, every event log, and tests from outside that you sign."
     }
   ]
 }

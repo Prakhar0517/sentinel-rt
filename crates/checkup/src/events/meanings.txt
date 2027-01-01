@@ -1,0 +1,744 @@
+What Windows events mean, in plain words.
+
+To add an event, write it under the source that Event Viewer shows:
+
+  NUMBER MARK TITLE        MARK is ! for important, - for routine, and ~ for anything between
+    values: A, Label=B     the values worth counting, by their names in the event (or 1, 2, 3)
+    What it means.
+    > What to do. Leave it out if there is nothing to do.
+
+# Microsoft-Windows-Security-Auditing
+
+4624 - Someone or something signed in
+  values: TargetUserName, LogonType, IpAddress
+  Most of these are Windows itself and its services. Type 2 is at the keyboard, 3 over the network, 5 a service, 10 Remote Desktop.
+4625 ! A sign-in failed
+  values: TargetUserName, IpAddress, LogonType
+  A wrong password, or an account that doesn't exist, is locked or is turned off. A few are normal. Hundreds from one place are somebody guessing.
+  > Find the computer behind the address. If it isn't yours, block it and limit who can reach Remote Desktop and file sharing.
+4634 - A sign-in ended
+4647 - A person signed out
+4648 ~ A program used another account's name and password
+  values: TargetUserName, TargetServerName, ProcessName
+  Normal for "Run as different user", scheduled tasks and saved connections. It is also how stolen passwords are used.
+  > Check that you know each program and account in this list.
+4672 - An account with administrator rights signed in
+  values: SubjectUserName
+4688 - A program started
+  values: NewProcessName
+4689 - A program ended
+4656, 4658, 4660, 4663, 4670, 4690 - A watched file or setting was opened or changed
+4657 ~ A watched setting in the registry was changed
+  values: ObjectName, ProcessName
+4673, 4674, 4703 - A program used one of its rights
+4697 ! A service was installed
+  values: ServiceName, ServiceFileName, SubjectUserName
+  New software does this. So does malware, because a service starts by itself and can have full rights.
+  > Check that you know each one.
+4698 ! A scheduled task was created
+  values: TaskName, SubjectUserName
+  A scheduled task starts a program by itself. Installers use them, and so do attackers who want to stay.
+  > Check that you know each one.
+4699 ~ A scheduled task was deleted
+  values: TaskName, SubjectUserName
+4700 ~ A scheduled task was turned on
+  values: TaskName, SubjectUserName
+4701 ~ A scheduled task was turned off
+  values: TaskName, SubjectUserName
+4702 ~ A scheduled task was changed
+  values: TaskName, SubjectUserName
+4616 ~ The clock was changed
+  values: SubjectUserName, ProcessName
+  The time service does this all the time. By a person, it can hide when something happened.
+4719 ! What Windows records was changed
+  values: SubjectUserName
+  Somebody, or group policy, changed which events go into the Security log. Attackers turn recording off first.
+  > If no one meant to do this, put the audit policy back and find out who did it.
+4720 ! An account was created
+  values: TargetUserName, SubjectUserName
+  > Check that you know why each account exists.
+4722 ~ An account was turned on
+  values: TargetUserName, SubjectUserName
+4723 ~ A person tried to change their password
+  values: TargetUserName
+4724 ~ Someone tried to reset another account's password
+  values: TargetUserName, SubjectUserName
+4725 ~ An account was turned off
+  values: TargetUserName, SubjectUserName
+4726 ~ An account was deleted
+  values: TargetUserName, SubjectUserName
+4728 ! Someone was added to a group of the whole domain
+  values: Group=TargetUserName, MemberName, SubjectUserName
+4732 ! Someone was added to a group on this computer
+  values: Group=TargetUserName, MemberSid, SubjectUserName
+  If the group is Administrators, that account now controls this computer.
+  > Check every addition to Administrators and Remote Desktop Users.
+4733 ~ Someone was removed from a group on this computer
+  values: Group=TargetUserName, MemberSid, SubjectUserName
+4735 ~ A group on this computer was changed
+  values: Group=TargetUserName, SubjectUserName
+4738 ~ An account was changed
+  values: TargetUserName, SubjectUserName
+4740 ! An account was locked after too many wrong passwords
+  values: TargetUserName, TargetDomainName
+  Either someone is guessing, or an old password is still saved in a phone, service or scheduled task.
+  > Look at the failed sign-ins for the same account just before.
+4767 ~ A locked account was unlocked
+  values: TargetUserName, SubjectUserName
+4768 - Someone asked this domain controller for a sign-in ticket
+  values: TargetUserName, IpAddress
+4769 - Someone asked this domain controller for a ticket to a service
+  values: ServiceName, IpAddress
+4771 ~ A domain sign-in failed
+  values: TargetUserName, IpAddress
+4776 - A password was checked with NTLM, the older method
+  values: TargetUserName, Workstation
+4778 - Someone came back to their session
+  values: AccountName, ClientAddress
+4779 - Someone left their session open
+  values: AccountName, ClientAddress
+4781 ~ An account was renamed
+  values: OldTargetUserName, NewTargetUserName, SubjectUserName
+4797 - Windows checked whether an account has an empty password
+4798 - A program listed the groups of an account
+4799 - A program listed the members of a group
+4826 - Windows recorded how it started
+4902 - Windows loaded the audit settings of each user
+4904 ~ A program registered itself as a source of security events
+4905 ~ A program took itself off the list of sources of security events
+4907 - The audit settings of a file were changed
+4946 ~ A firewall rule was added
+  values: RuleName
+4947 ~ A firewall rule was changed
+  values: RuleName
+4948 ~ A firewall rule was deleted
+  values: RuleName
+4950 ! A firewall setting was changed
+  values: SettingType
+5024 - The firewall started
+5025 ! The firewall service was stopped
+  > It should never be off. Start it again and find out why it stopped.
+5058, 5059, 5061 - Windows used a stored encryption key
+5140 - Someone opened a shared folder
+  values: ShareName, SubjectUserName, IpAddress
+5142 ! A folder was shared
+  values: ShareName, SubjectUserName
+5144 ~ A folder is no longer shared
+  values: ShareName, SubjectUserName
+5152, 5157 ~ The firewall blocked a connection
+  values: SourceAddress, DestPort
+5156, 5158 - The firewall allowed a connection
+5379 - A program read saved passwords in Credential Manager
+5382 - A program read the password vault
+6416 ~ A new device was connected
+  values: DeviceDescription
+
+# Microsoft-Windows-Eventlog
+
+104 ! An event log was cleared
+  values: Channel, SubjectUserName
+  Everything in it before that moment is gone from this computer.
+  > Ask the person named here why. If nobody knows, treat it as somebody hiding their steps.
+1100 - The event log service stopped, as it does at every shutdown
+1101 ~ Some security events were lost
+1102 ! The Security log was cleared
+  values: SubjectUserName
+  The record of sign-ins before that moment is gone from this computer.
+  > Ask the person named here why. If nobody knows, treat it as somebody hiding their steps.
+1104 ! The Security log is full and has stopped recording
+  > Make the log bigger, or let Windows overwrite the oldest events.
+1105 - A full log was saved to a file, and a new one began
+
+# Service Control Manager
+
+7000 ~ A service could not start
+  values: Service=param1, Reason=param2
+  > Look at the reason in the event. A missing file often means software that was only half removed.
+7001 ~ A service could not start because another one didn't
+  values: Service=param1, Needs=param2
+7009 ~ A service took too long to start
+  values: Service=param2
+  Common right after a restart, when everything starts at once.
+7011 ~ A service took too long to answer
+  values: Service=param2
+  > If it is always the same service, or users report freezing at the same time, look at that service.
+7022 ~ A service got stuck while starting
+  values: Service=param1
+7023, 7024 ~ A service stopped with an error
+  values: Service=param1, Reason=param2
+7026 ~ A driver didn't load when Windows started
+  values: Driver=param1
+7030 - A service wants to show windows, which Windows no longer allows
+  values: Service=param1
+7031 ! A service crashed, and Windows is restarting it
+  values: Service=param1
+  It stopped by itself. Once can be chance. Again and again is a fault.
+  > Look for an update of that program, and for other errors at the same moment.
+7032 ~ Windows could not repair a service that had crashed
+  values: Service=param3
+7034 ! A service crashed
+  values: Service=param1
+  It stopped by itself, and Windows was not told to restart it.
+  > Check whether it runs now. If it crashes often, look for an update of that program.
+7036 - A service started or stopped
+  values: Service=param1
+7038 ~ A service could not sign in with its account
+  values: Service=param1, Account=param2
+  Usually its password was changed or has expired.
+  > Give the service the new password.
+7040 ~ How a service starts was changed
+  values: Service=param1, Now=param3
+7042 - A service was told to stop
+  values: Service=param1
+7043 ~ A service did not stop in time at shutdown
+  values: Service=param1
+7045 ! A service was installed
+  values: ServiceName, ImagePath, Runs as=AccountName
+  New software does this. So does malware, because a service starts by itself and can have full rights.
+  > Check that you know each one.
+
+# Microsoft-Windows-Kernel-Power
+
+41 ! The computer stopped without shutting down properly
+  values: BugcheckCode
+  It lost power, froze or crashed. If the code is 0, suspect power or a forced restart. Any other number is a crash.
+  > If this repeats, look at the power supply or the host it runs on, then at drivers.
+42 - The computer went to sleep
+105 - The power source changed
+107 - The computer woke up
+109 - Windows began to shut down
+172 - Windows checked its network connection in standby
+506, 507 - The computer entered or left standby
+
+# EventLog
+
+6005 - The computer started
+6006 - The computer shut down properly
+6008 ! The last shutdown was unexpected
+  It lost power, froze or crashed, and noticed when it started again.
+  > See whether others share the host or the power supply, and look at the errors just before.
+6009 - Windows recorded its version at startup
+6011 ~ The computer was renamed
+6013 - Windows recorded how long it had been on
+
+# User32
+
+1074 ~ A person or a program restarted or shut down the computer
+  values: By=param7, Program=param1, Reason=param3
+  Windows Update does this after installing updates.
+1076 ~ Someone explained the last unexpected shutdown
+
+# Microsoft-Windows-Kernel-General
+
+1 - The clock was adjusted
+12 - Windows started
+13 - Windows shut down
+15, 16 - Windows tidied up a part of the registry
+
+# Microsoft-Windows-Kernel-Boot
+
+18, 20, 25, 27, 30, 32, 153 - Windows recorded how it started
+
+# Microsoft-Windows-WER-SystemErrorReporting
+
+1001 ! Windows crashed with a blue screen
+  values: Code=param1
+  A driver or the hardware failed so badly that Windows had to stop. It saved a memory dump, which can show the cause.
+  > Look up the code. If it repeats, update drivers first, then test the memory and the disk.
+
+# Microsoft-Windows-WindowsUpdateClient
+
+19 - An update was installed
+  values: updateTitle
+20 ! An update failed to install
+  values: updateTitle, errorCode
+  Windows tries again by itself. An update that keeps failing leaves a security hole open.
+  > Look up the error code together with the update's number.
+43 - Windows began to install an update
+  values: updateTitle
+44 - Windows began to download an update
+  values: updateTitle
+
+# Microsoft-Windows-DistributedCOM
+
+10005 ~ A Windows component could not start a service it needs
+  values: Service=param2
+10010 ~ A Windows component didn't answer in time
+  values: Component=param1
+10016 - A program lacked a right that it doesn't really need
+  Well-known noise. Microsoft says it can be ignored and doesn't affect anything.
+10028 ~ This computer could not reach another one
+  values: Computer=param1
+  Often a management tool looking for a computer that is switched off or has a firewall.
+
+# Microsoft-Windows-DNS-Client
+
+1014 ~ A name could not be looked up, because no DNS server answered
+  values: QueryName
+  Now and then is normal. Many at once mean a network or DNS problem.
+8015, 8016, 8018, 8019, 8020 ~ This computer could not register its name in DNS
+
+# Microsoft-Windows-Time-Service
+
+24, 29, 36, 47, 50, 129, 134 ~ The clock could not be checked against a time server
+  A wrong clock breaks domain sign-ins and makes logs hard to compare.
+  > Run: w32tm /query /status
+35, 37, 158 - The clock is being kept right
+
+# Microsoft-Windows-GroupPolicy
+
+1006, 1030, 1053, 1054, 1055, 1058, 1129 ! Group policy could not be read
+  Settings that your organization sets, security ones included, may be missing or old on this computer.
+  > Check the connection to a domain controller, then run: gpupdate /force
+1085, 1112, 1125 ~ A part of group policy could not be applied
+  values: CSEExtensionName
+1500, 1501, 1502, 1503 - Group policy was applied
+
+# NETLOGON
+
+3210, 5721 ! This computer could not prove who it is to the domain
+  Its secret password with the domain no longer matches, often after restoring an old snapshot.
+  > Repair it with: Test-ComputerSecureChannel -Repair
+5719, 5783 ! No domain controller could be reached
+  Domain accounts may not be able to sign in, and policies may not apply.
+  > Once at startup is usually harmless. At other times, check the network and DNS.
+5722, 5723, 5805 ~ A computer could not sign in to this domain controller
+
+# LsaSrv
+
+40960, 40961 ~ A secure sign-in to another computer failed
+  Often a wrong clock, an expired password, or no domain controller in reach.
+6155 - A security component isn't signed the way Windows expects
+
+# Microsoft-Windows-Security-Kerberos
+
+4 ~ Another computer did not accept this one's ticket
+  values: Server
+  Often a service whose account or name is registered twice in the domain.
+
+# Microsoft-Windows-CAPI2
+
+513 - Windows could not include one of its files in a backup list
+4097 - Windows updated the certificate authorities it trusts
+4101, 4107 ~ Windows could not update the certificate authorities it trusts
+
+# Schannel
+
+36870 ~ A program could not use the key of a certificate
+  > Check that the account of the program may read the private key.
+36871 ~ An encrypted connection could not be set up on this computer
+  Often a program that asks for an old version of TLS that is turned off here, which is as it should be.
+36874 ~ A client offered no encryption that this computer accepts
+36882, 36884 ~ The other side's certificate can't be trusted or is for another name
+36887 ~ The other side refused an encrypted connection
+36888 ~ This computer refused an encrypted connection
+
+# disk
+
+7 ! The disk has a bad block
+  A part of the disk can no longer be read. Disks that start like this often fail.
+  > Back up now, then check or replace the disk. On a virtual machine, check the storage of the host.
+11 ! The disk made an error on its connection
+  > On a real computer check cable and disk, on a virtual one the storage of the host.
+15 ~ The disk wasn't ready
+51 ~ Windows had trouble while moving memory to or from the disk
+52 ! The disk says it will fail soon
+  > Back up now and replace the disk.
+153 ~ The disk was slow, and Windows had to repeat a request
+  Many of these mean storage that can't keep up. Users notice it as freezing.
+154 ! A request to the disk failed because of a fault in the hardware
+157 ~ A disk was removed without warning
+  Normal when a backup of a virtual machine or a profile disk is taken away.
+
+# Ntfs | Microsoft-Windows-Ntfs
+
+55 ! The file system on a drive is damaged
+  > Back up, then run as administrator: chkdsk C: /scan (with the right letter)
+98 - A drive was checked and is healthy
+130 ~ The file system on a drive was repaired
+137, 140 ~ Windows could not write everything to a drive
+  Common when a USB or profile disk is taken away while in use.
+
+# volmgr
+
+46, 161 ~ Windows could not prepare a memory dump
+  If it crashes, there will be nothing to show why.
+
+# Microsoft-Windows-WHEA-Logger
+
+1, 18, 20, 46 ! The hardware reported a serious error
+  Processor, memory or a card on the mainboard.
+  > Check temperature, memory and firmware updates.
+17, 19, 47 ~ The hardware reported an error that it could correct
+  > Thousands of these point to a part that is failing or badly connected.
+
+# Microsoft-Windows-Resource-Exhaustion-Detector
+
+2004 ! The computer almost ran out of memory
+  Programs freeze or are closed when this happens.
+  > The event names the programs that used the most. Close them, or give the computer more memory.
+
+# Application Error
+
+1000 ! A program crashed
+  values: AppName|1, ModuleName|4
+  The first name is the program, the second the part where it failed.
+  > Look for an update of the program. If the second name isn't part of it, an add-on or driver may be to blame.
+
+# Application Hang
+
+1002 ~ A program stopped responding and was closed
+  values: Program=1
+
+# Windows Error Reporting
+
+1001 - Windows saved a report about a problem
+
+# .NET Runtime
+
+1022, 1023, 1025, 1026 ~ A program written for .NET crashed
+  > See the "program crashed" event at the same moment for its name.
+
+# SideBySide
+
+33, 59, 63, 80 ~ A program could not start because a library it needs is missing
+  values: Program=1
+
+# MsiInstaller
+
+1033, 11707 - Software was installed
+  values: Software=1
+1034, 11724 ~ Software was removed
+  values: Software=1
+1035, 11728 - Software was changed
+  values: Software=1
+1036 - An update for software was installed
+1040, 1042 - An installation began or ended
+11708 ~ An installation failed
+  values: Software=1
+
+# Microsoft-Windows-RestartManager
+
+10000, 10001, 10002, 10003 - Windows closed and reopened programs during an update
+10005, 10006, 10010 ~ A program could not be closed for an update
+  The update will need a restart.
+
+# ESENT
+
+454, 455, 474, 481, 489, 490 ~ A Windows database could not be read or repaired
+508, 509, 510, 533 ~ Writing to a file took very long
+  Storage was too slow at that moment.
+  > If there are many, look at the disk or the storage of the host.
+
+# Microsoft-Windows-Security-SPP
+
+900, 902, 903, 1003, 1033, 1066, 16384, 16394 - Windows checked its own licence
+8198, 8200 ~ Windows could not activate its licence
+  > Run as administrator: slmgr /xpr
+
+# VSS
+
+8193, 8194, 12289, 12293 ~ A shadow copy, which backups depend on, had a problem
+  > Check that the last backup worked.
+8224 - The shadow copy service stopped because nothing needed it
+
+# Microsoft-Windows-User Profiles Service
+
+1500, 1502, 1505, 1508, 1509, 1515, 1542 ! A user's profile could not be loaded properly
+  The person may see an empty desktop or lose settings.
+  > Look at the disk or share that holds the profile, and at how full it is.
+1511 ! A user was signed in with a temporary profile
+  Everything they save on the desktop or in Documents is lost when they sign out.
+  > Warn the user first. Then find out why their real profile could not be opened.
+1530 ~ A program kept a user's settings open after they signed out
+  Windows closed them by force. Common with antivirus and printing software.
+1533 ~ A profile folder could not be deleted
+
+# Microsoft-Windows-Winlogon
+
+4005 ! The Windows sign-in program crashed
+  Users may see a black screen.
+6000, 6003 - A program was not ready to hear about a sign-in
+6001, 6004 ~ A program failed while someone was signing in or out
+6005, 6006 ~ A program made signing in or out slow
+  values: Program=1
+7001 - A person signed in
+7002 - A person signed out
+
+# Microsoft-Windows-TerminalServices-LocalSessionManager
+
+21 ~ Someone signed in with Remote Desktop or at the console
+  values: User, Address
+22 - Their desktop was ready
+23 - Someone signed out
+  values: User
+24 - Someone was disconnected
+  values: User, Address
+25 ~ Someone came back to their Remote Desktop session
+  values: User, Address
+39, 40 - A session was disconnected
+
+# Microsoft-Windows-TerminalServices-RemoteConnectionManager
+
+261 - Something connected to the Remote Desktop port
+1149 ~ Someone passed the first check of Remote Desktop
+  values: User=Param1, From=Param3
+  This is before the real sign-in, so it doesn't prove that they got in.
+
+# Microsoft-Windows-RemoteDesktopServices-RdpCoreTS
+
+131 - A Remote Desktop connection began
+140 ! A Remote Desktop sign-in was refused because of a wrong name or password
+  values: IPString
+  > Many from one address are somebody guessing. Block it, and don't offer Remote Desktop to the internet.
+
+# Microsoft-Windows-TaskScheduler
+
+100, 102, 107, 110, 129, 200, 201 - A scheduled task ran
+101, 103, 203 ~ A scheduled task could not run
+  values: TaskName
+106 ~ A scheduled task was registered
+  values: TaskName, UserContext
+140 - A scheduled task was updated
+141 ~ A scheduled task was deleted
+  values: TaskName
+202 ~ A scheduled task ended with an error
+  values: TaskName
+
+# Microsoft-Windows-PowerShell
+
+4100 ~ A PowerShell command failed
+4103 - PowerShell recorded which commands ran
+4104 - PowerShell recorded a script
+  Recorded as a warning, it means the script used words that are common in attacks. Many harmless admin scripts do too.
+40961, 40962, 53504 - PowerShell started
+
+# PowerShell
+
+400, 403, 600 - PowerShell started or stopped
+800 - PowerShell recorded which commands ran
+
+# Microsoft-Windows-Windows Defender
+
+1000, 1001 - A virus scan ran
+1002 ~ A virus scan was stopped before the end
+1005 ~ A virus scan failed
+1006, 1015, 1116 ! Defender found malware or something that behaves like it
+  values: Threat Name, Path, Process Name
+  > Check that it was removed: there should be an "acted on" event just after this one. Then find out how it got here.
+1007, 1117 ! Defender acted on malware
+  values: Threat Name, Action Name
+1008, 1118, 1119 ! Defender could not deal with malware
+  values: Threat Name, Path
+  > Treat this computer as infected. Take it off the network and run an offline scan.
+1009 ! Someone took a file out of Defender's quarantine
+  values: Threat Name, User
+  > Check that the file really is harmless, and who did it.
+1013 - Defender deleted old history
+1121 ~ Defender stopped an action that attacks often use
+  values: Process Name, Path
+1122 - Defender would have stopped an action, but was told only to watch
+1123 ~ Defender stopped a program from changing a protected folder
+  values: Process Name
+1150, 1151 - Defender reported that it is healthy
+2000, 2002, 2010, 2011, 2014 - Defender updated what it knows
+2001, 2003 ~ Defender could not update itself
+  > If the last success is more than a few days ago, check the connection to the update server.
+3002 ! A part of Defender's constant protection failed
+5000 ~ Defender's constant protection was turned on
+5001 ! Defender's constant protection was turned off
+  Until it is on again, malware can run without being noticed. Attackers do this first.
+  > Unless another antivirus is in charge, turn it on again and find out who turned it off.
+5004, 5007 - A setting of Defender changed
+  values: New Value
+5008 ! Defender stopped because of an error
+5010, 5012 ! A kind of protection in Defender was turned off
+5013 ! Something tried to change Defender, and was stopped
+
+# Microsoft-Windows-Windows Firewall With Advanced Security
+
+2002 - A general firewall setting changed
+2003, 2082 ~ A setting of a firewall profile changed
+2004, 2071, 2097 ~ A firewall rule was added
+  values: RuleName, ModifyingApplication
+2005, 2073, 2099 - A firewall rule was changed
+  values: RuleName
+2006, 2052 ~ A firewall rule was deleted
+  values: RuleName, ModifyingApplication
+2009 ~ The firewall could not load group policy
+2010 - A network changed to another firewall profile
+2033, 2059 ! All firewall rules were deleted
+  values: ModifyingApplication, ModifyingUser
+  Windows then uses the rules it came with, or none. Somebody who wants to be reachable does this. So do scripts that set up a server.
+  > Check that you know who did it and why.
+
+# Microsoft-Windows-WMI-Activity
+
+5857 - A Windows management component started
+5858 - A question to Windows management failed
+  Usually a monitoring program asking for something that isn't there.
+5859, 5860 ~ A program asked Windows management to tell it about events, for now
+5861 ! A program asked Windows management to act on events, for good
+  This survives a restart and is a known hiding place for malware. Some management tools use it too.
+  > Check that you know the command in the event.
+
+# Microsoft-Windows-CodeIntegrity
+
+3001, 3002, 3003, 3004 ~ A file without a valid signature was loaded or refused
+3023, 3077 ! Windows blocked a program or driver that isn't allowed
+  values: File Name|FileNameBuffer
+3033, 3063 ~ A file was refused because its signature isn't good enough for a protected program
+3065, 3066 - A file would be refused if the protection of passwords were on
+3076 ~ A program would have been blocked, but the rule only watches
+  values: File Name|FileNameBuffer
+
+# Microsoft-Windows-AppLocker
+
+8003, 8006, 8021, 8024 ~ A program would have been blocked, but the rule only watches
+  values: FilePath
+8004, 8007, 8022, 8025 ! AppLocker blocked a program
+  values: FilePath, TargetUser
+
+# Microsoft-Windows-SMBServer
+
+551 ~ Someone could not sign in to a shared folder
+  values: ClientName, UserName
+1009 ~ A visitor without a name was refused
+3000 ! A computer used version 1 of file sharing
+  values: ClientName
+  It is old and unsafe, and was how WannaCry spread.
+  > Update or replace that computer or device, then turn SMB version 1 off.
+
+# Microsoft-Windows-SMBClient
+
+30806, 30808 - The connection to a file server came back
+30803, 30804, 30805, 30807, 30809, 30822 ~ The connection to a file server was lost or could not be made
+  values: ServerName
+  For profiles and home folders on that server, users notice it as freezing.
+31001, 31010, 31013 ~ A file server refused this computer or the user
+  values: ServerName
+31017 ~ An unsafe guest sign-in to a file server was refused
+  values: ServerName
+
+# Microsoft-Windows-WinRM
+
+6 - A remote management session began
+91 ~ Another computer opened a remote management session here
+161, 142 ~ Remote management could not sign in or reach the other computer
+
+# Microsoft-Windows-Wininit
+
+12 - Passwords in memory are protected: LSASS started as a protected process
+13 - Credential Guard is running
+14 - Credential Guard is configured
+15 ~ Credential Guard is configured, but isn't running
+
+# Microsoft-Windows-TPM-WMI
+
+1032, 1033, 1795, 1796, 1797, 1798, 1801, 1802, 1803 ~ The Secure Boot certificates could not be updated yet
+  The old ones from 2011 expired in 2026. Without the new ones, this computer can't get fixes for the moment before Windows starts.
+  > Update the firmware of the computer or host, restart, and look for event 1808.
+1034, 1036, 1037, 1042, 1043, 1044, 1045, 1799 - A part of Secure Boot was updated
+1800 ~ Secure Boot will be updated after a restart
+1808 - The new Secure Boot certificates are in place
+
+# Microsoft-Windows-Kernel-PnP
+
+219 ~ A driver didn't load for a device
+  values: DriverName
+400, 410, 420, 430, 441, 442 - Windows set up a device
+
+# Microsoft-Windows-UserPnp
+
+20001 ~ A driver was installed
+  values: DriverName, DeviceInstanceID
+20003 - A device's service was set up
+
+# Microsoft-Windows-FilterManager
+
+1 - A file system driver was removed
+6 - A file system driver, such as an antivirus or backup, was loaded
+  values: DeviceName
+
+# Microsoft-Windows-Dhcp-Client
+
+1001, 1002, 1003 ~ The network didn't give this computer an address
+50036, 50037, 50103, 50104, 50105, 50106 - The network address service started or stopped
+
+# Tcpip
+
+4199 ! Another device uses the same network address
+  Both lose their connection on and off.
+  > Find the other device and give one of them a new address.
+4227, 4231, 4266 ! The computer ran out of network ports
+  New connections fail until old ones are closed.
+  > Look for a program that opens very many connections.
+
+# Microsoft-Windows-NetworkProfile
+
+10000 - A network was connected
+  values: Name
+10001 - A network was disconnected
+  values: Name
+
+# Microsoft-Windows-Bits-Client
+
+3, 4, 5, 59, 60, 61 - Windows copied a file in the background, such as an update
+
+# Microsoft-Windows-PrintService
+
+307 - A document was printed
+316, 823 ~ A printer driver was installed or a default printer changed
+372 ~ A document could not be printed
+808 ! The print service could not load a component
+  A known attack on the print service leaves this behind. So do broken printer drivers.
+  > Check that you know the file in the event.
+
+# Microsoft-Windows-LAPS
+
+10003, 10004, 10020, 10021, 10022, 10023 - The changing of the administrator's password works as planned
+10018, 10029 - The administrator's password was changed and saved in the directory
+10005, 10043 ~ The administrator's password could not be changed or saved
+10031 ~ Someone else tried to change the password that LAPS looks after
+
+# Microsoft-Windows-Directory-Services-SAM
+
+12294 ! Someone keeps trying wrong passwords for an account
+  values: Account=1
+16962, 16963, 16968, 16969 - Windows recorded who may ask about accounts over the network
+16977, 16979 - Windows recorded a rule about the length of passwords
+
+# Microsoft-Windows-Servicing
+
+1, 2, 4, 9 - Windows changed the state of one of its components
+3 ~ A Windows component or update could not be installed
+
+# Citrix Desktop Service
+
+1001 ! This session host got no list of Citrix controllers
+  Without a controller it can't register, and nobody can start a session here.
+  > Check the list of controllers (ListOfDDCs, in the Citrix policy or the registry) and the connection to a domain controller.
+1002, 1023 ~ A Citrix controller could not be reached or refused this session host
+  > Check the firewall on both sides, name resolution, the clock, and the free space on the identity disk.
+1017, 1022 ! This session host could not register with any Citrix controller
+  While that lasts, nobody can start a session here.
+  > Check name resolution, the firewall, the clock and whether the controllers are up. Then restart the Citrix Desktop Service.
+
+# WVD-Agent | WVD-Agent-Updater | RDAgentBootLoader
+
+3277 ! The agent of Azure Virtual Desktop reports an error
+  While that lasts, people may get no session here. A word in the text says why: INVALID_REGISTRATION_TOKEN or EXPIRED_MACHINE_TOKEN is an invalid registration key, INVALID_FORM a blocked connection to the service, ENDPOINT_NOT_FOUND a host that isn't ready, and InstallMsiException or DownloadMsiException a failed update.
+  > Look up that word on Microsoft's page about troubleshooting the Azure Virtual Desktop agent.
+3703 ! The agent of Azure Virtual Desktop can't reach the gateway
+  > Let the addresses in Microsoft's list of required URLs through the firewall and the proxy.
+3019 ! The agent of Azure Virtual Desktop can't reach the service over web sockets
+  > Let the addresses in Microsoft's list of required URLs through the firewall and the proxy, and check name resolution.
+3389 ~ An update of the Azure Virtual Desktop agent failed, and the old version is back
+  > Install .NET Framework 4.7.2 or later.
+
+# Microsoft-FSLogix-Apps
+
+26 ~ FSLogix reports an error
+  Many errors share this number, and the text says which one it is. "Failed to get computer's group SIDs" is harmless on a computer that is only in Entra ID.
+  > If a profile didn't load, check the share, the permissions, and whether another session host still holds the profile disk.
+57 - FSLogix checked whether a profile disk could be made smaller

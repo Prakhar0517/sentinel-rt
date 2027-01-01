@@ -1,0 +1,89 @@
+Made-up events for the sample report. Nothing here comes from a real computer.
+
+LOG name | how far back it reaches | how big it may grow, in MB
+
+  HOW OFTEN | source | number | level | values | what Event Viewer shows
+
+  How often is a number: as many on a working day, and a quarter of it on a weekend.
+  "at" and moments: then, and at no other time.
+  "burst", a start, a number and minutes: that many, one after the other.
+  Values are NAME=CHOICE, CHOICE; NAME=CHOICE. With "each", the choices take turns.
+
+LOG Security | 2026-12-21T04:10:00Z | 128
+  5400 | Microsoft-Windows-Security-Auditing | 4624 | audit_success | TargetUserName=CTX-VDA-014$, SYSTEM, m.jansen, a.rossi, s.okafor, l.novak; LogonType=3, 5; IpAddress=-, 10.40.2.10, 10.40.2.31 | An account was successfully logged on.
+  5300 | Microsoft-Windows-Security-Auditing | 4634 | audit_success | TargetUserName=CTX-VDA-014$, m.jansen, a.rossi; LogonType=3 | An account was logged off.
+  2600 | Microsoft-Windows-Security-Auditing | 4672 | audit_success | SubjectUserName=SYSTEM, adm-berg | Special privileges assigned to new logon.
+  880 | Microsoft-Windows-Security-Auditing | 4648 | audit_success | SubjectUserName=CTX-VDA-014$; TargetUserName=m.jansen, a.rossi, s.okafor, l.novak, d.silva; TargetServerName=localhost; ProcessName=C:\Windows\System32\winlogon.exe | A logon was attempted using explicit credentials.
+  14 | Microsoft-Windows-Security-Auditing | 4625 | audit_failure | TargetUserName=m.jansen, a.rossi, d.silva, l.novak, s.okafor; LogonType=10; IpAddress=10.40.20.51, 10.40.20.77, 10.40.21.12, 10.40.21.90 | An account failed to log on.
+  burst 2026-12-27T02:12:00Z 324 38 | Microsoft-Windows-Security-Auditing | 4625 | audit_failure | TargetUserName=each administrator, administrator, administrator, svc-scan, backup, admin, svc-sql, test, helpdesk, print; LogonType=3; IpAddress=10.40.7.23 | An account failed to log on.
+  at 2026-12-27T02:51:00Z 2026-12-29T01:38:00Z | Microsoft-Windows-Security-Auditing | 4624 | audit_success | TargetUserName=svc-scan; LogonType=3; IpAddress=10.40.7.23 | An account was successfully logged on.
+  at 2026-12-27T03:09:00Z | Microsoft-Windows-Security-Auditing | 4720 | audit_success | TargetUserName=helpdesk2; SubjectUserName=svc-scan | A user account was created.
+  at 2026-12-27T03:09:20Z | Microsoft-Windows-Security-Auditing | 4732 | audit_success | TargetUserName=Administrators; MemberSid=CTX-VDA-014\helpdesk2; SubjectUserName=svc-scan | A member was added to a security-enabled local group.
+  at 2026-12-27T03:09:10Z | Microsoft-Windows-Security-Auditing | 4722 | audit_success | TargetUserName=helpdesk2; SubjectUserName=svc-scan | A user account was enabled.
+  3 | Microsoft-Windows-Security-Auditing | 4616 | audit_success | SubjectUserName=LOCAL SERVICE; ProcessName=C:\Windows\System32\svchost.exe | The system time was changed.
+  260 | Microsoft-Windows-Security-Auditing | 5379 | audit_success | SubjectUserName=m.jansen, a.rossi | Credential Manager credentials were read.
+  95 | Microsoft-Windows-Security-Auditing | 4799 | audit_success | TargetUserName=Administrators | A security-enabled local group membership was enumerated.
+
+LOG System | 2026-08-30T02:00:00Z | 64
+  220 | Service Control Manager | 7036 | information | param1=Windows Update, WMI Performance Adapter, Portable Device Enumerator; param2=running, stopped | The Windows Update service entered the running state.
+  26 | Microsoft-Windows-DistributedCOM | 10016 | warning | | The application-specific permission settings do not grant Local Activation permission for a COM server.
+  at 2026-12-27T03:12:00Z | Service Control Manager | 7045 | information | ServiceName=Update Helper; ImagePath=C:\ProgramData\UpdHelper\updhelper.exe; AccountName=LocalSystem | A service was installed in the system.
+  at 2026-12-12T21:40:00Z | Service Control Manager | 7045 | information | ServiceName=Google Updater Internal Service; ImagePath="C:\Program Files (x86)\Google\GoogleUpdater\updater.exe"; AccountName=LocalSystem | A service was installed in the system.
+  at 2026-12-08T10:14:00Z 2026-12-09T13:52:00Z 2026-12-11T09:31:00Z 2026-12-15T14:20:00Z 2026-12-17T11:05:00Z 2026-12-22T15:47:00Z 2026-12-30T10:26:00Z | Service Control Manager | 7031 | error | param1=Print Spooler; param2=1 | The Print Spooler service terminated unexpectedly.
+  at 2026-12-12T22:01:00Z | User32 | 1074 | information | param7=CORP\adm-berg; param1=C:\Windows\system32\shutdown.exe; param3=Operating System: Service pack (Planned) | The process has initiated the restart of the computer.
+  at 2026-12-12T22:02:00Z | EventLog | 6006 | information | | The Event log service was stopped.
+  at 2026-12-12T22:04:00Z | EventLog | 6005 | information | | The Event log service was started.
+  at 2026-12-12T22:04:10Z | Microsoft-Windows-Kernel-General | 12 | information | | The operating system started.
+  18 | Microsoft-Windows-GroupPolicy | 1502 | information | | The Group Policy settings for the computer were processed successfully.
+  6 | Schannel | 36871 | error | | A fatal error occurred while creating a TLS client credential.
+  4 | Schannel | 36887 | error | | A fatal alert was received from the remote endpoint.
+  2 | Microsoft-Windows-DNS-Client | 1014 | warning | QueryName=licensing.labels.example, wpad.corp.example | Name resolution timed out after none of the configured DNS servers responded.
+  at 2026-12-13T21:58:00Z 2026-12-20T02:00:00Z | Microsoft-Windows-WindowsUpdateClient | 19 | information | updateTitle=2026-12 Cumulative Update for Windows Server 2022 (sample) | Installation successful.
+  9 | disk | 153 | warning | | The IO operation at a logical block address was retried.
+  4 | Microsoft-Windows-TPM-WMI | 1801 | error | | Secure Boot certificates have been updated but are not yet applied to the device firmware.
+
+LOG Application | 2026-06-11T00:00:00Z | 64
+  at 2026-12-16T07:42:00Z 2026-12-16T07:44:00Z 2026-12-16T07:47:00Z 2026-12-23T07:38:00Z | Citrix Desktop Service | 1022 | warning | | The Citrix Desktop Service failed to register with any controllers in the last 5 minutes.
+  3 | Application Error | 1000 | error | AppName=LabelClient.exe, LabelClient.exe, LabelClient.exe, EXCEL.EXE, chrome.exe; ModuleName=LabelCore.dll, LabelCore.dll, ntdll.dll | Faulting application name: LabelClient.exe
+  3 | Windows Error Reporting | 1001 | information | | Fault bucket, type 0
+  2 | Application Hang | 1002 | error | 1=OUTLOOK.EXE, EXCEL.EXE, LabelClient.exe | The program stopped interacting with Windows and was closed.
+  31 | Microsoft-Windows-User Profiles Service | 1530 | warning | | Windows detected your registry file is still in use by other applications or services.
+  at 2026-12-10T07:12:00Z 2026-12-18T07:26:00Z | Microsoft-Windows-User Profiles Service | 1511 | error | | Windows cannot find the local profile and is logging you on with a temporary profile.
+  64 | Microsoft-Windows-Security-SPP | 16384 | information | | Successfully scheduled Software Protection service for re-start.
+  12 | ESENT | 508 | warning | | A request to write to a file succeeded, but took an abnormally long time.
+  at 2026-12-16T09:20:00Z | MsiInstaller | 1033 | information | 1=Google Chrome | Windows Installer installed the product.
+
+LOG Microsoft-FSLogix-Apps/Operational | 2026-10-02T06:00:00Z | 1
+  81 | Microsoft-FSLogix-Apps | 57 | information | | The disk of a profile was checked for space to free.
+  at 2026-12-10T07:12:00Z 2026-12-18T07:26:00Z | Microsoft-FSLogix-Apps | 26 | error | | Failed to attach the profile disk. The process cannot access the file because it is being used by another process.
+
+LOG Microsoft-Windows-Windows Defender/Operational | 2026-07-04T00:00:00Z | 16
+  6 | Microsoft-Windows-Windows Defender | 2000 | information | | Microsoft Defender Antivirus security intelligence version updated.
+  24 | Microsoft-Windows-Windows Defender | 1150 | information | | Endpoint Protection client is up and running in a healthy state.
+  1 | Microsoft-Windows-Windows Defender | 1001 | information | | Microsoft Defender Antivirus scan has finished.
+  at 2026-12-27T03:11:00Z | Microsoft-Windows-Windows Defender | 5001 | information | | Microsoft Defender Antivirus Real-time Protection scanning for malware and other potentially unwanted software was disabled.
+  at 2026-12-27T03:10:30Z | Microsoft-Windows-Windows Defender | 5007 | information | New Value=Exclusions\Paths\C:\ProgramData = 0x0 | Microsoft Defender Antivirus Configuration has changed.
+
+LOG Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 2026-09-20T05:00:00Z | 1
+  52 | Microsoft-Windows-TerminalServices-LocalSessionManager | 21 | information | User=CORP\m.jansen, CORP\a.rossi, CORP\s.okafor, CORP\l.novak, CORP\d.silva; Address=10.40.20.51, 10.40.20.77, 10.40.21.12, 10.40.21.90 | Remote Desktop Services: Session logon succeeded.
+  50 | Microsoft-Windows-TerminalServices-LocalSessionManager | 23 | information | User=CORP\m.jansen, CORP\a.rossi, CORP\s.okafor | Remote Desktop Services: Session logoff succeeded.
+  37 | Microsoft-Windows-TerminalServices-LocalSessionManager | 24 | information | User=CORP\m.jansen, CORP\d.silva; Address=10.40.20.51, 10.40.21.12 | Remote Desktop Services: Session has been disconnected.
+  at 2026-12-29T01:40:00Z | Microsoft-Windows-TerminalServices-LocalSessionManager | 21 | information | User=CTX-VDA-014\helpdesk2; Address=10.40.7.23 | Remote Desktop Services: Session logon succeeded.
+
+LOG Microsoft-Windows-PowerShell/Operational | 2026-11-20T00:00:00Z | 15
+  38 | Microsoft-Windows-PowerShell | 4104 | verbose | | Creating Scriptblock text.
+  at 2026-12-27T03:07:00Z 2026-12-27T03:08:00Z | Microsoft-Windows-PowerShell | 4104 | warning | | Creating Scriptblock text.
+
+LOG Microsoft-Windows-TaskScheduler/Operational | 2026-12-24T12:00:00Z | 10
+  900 | Microsoft-Windows-TaskScheduler | 201 | information | | Task Scheduler successfully completed a task.
+  900 | Microsoft-Windows-TaskScheduler | 200 | information | | Task Scheduler launched an action.
+
+LOG Microsoft-Windows-PrintService/Admin | 2026-09-01T00:00:00Z | 1
+  4 | Microsoft-Windows-PrintService | 372 | error | | The document failed to print.
+
+LOG Setup | 2024-05-14T08:12:00Z | 1
+LOG Microsoft-Windows-AppLocker/EXE and DLL | none | 1
+LOG Microsoft-Windows-CodeIntegrity/Operational | 2026-10-01T00:00:00Z | 1
+LOG Microsoft-Windows-BitLocker/BitLocker Management | none | 1
+LOG Microsoft-Windows-WMI-Activity/Operational | 2026-12-05T00:00:00Z | 1
+  70 | Microsoft-Windows-WMI-Activity | 5858 | error | | A query to Windows management failed.

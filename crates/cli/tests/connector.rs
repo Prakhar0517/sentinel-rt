@@ -8,116 +8,11 @@ use std::{
     fs,
     io::{BufRead, BufReader, Write},
     path::Path,
-    process::{Child, ChildStdin},
-    sync::mpsc::{Receiver, channel},
-    thread,
-    time::{Duration, Instant},
 };
 
-use common::*;
+use common::{app::App, *};
 use sentinel_governance::AuthorizationGrant;
 use serde_json::{Value, json};
-
-struct App {
-    child: Child,
-    stdin: Option<ChildStdin>,
-    messages: Receiver<Value>,
-    next_id: u64,
-    hello: Value,
-}
-
-impl App {
-    fn connect(computer: &Computer) -> Self {
-        Self::open(computer, "2025-06-18", &fake_nmap())
-    }
-
-    fn open(computer: &Computer, protocol: &str, nmap: &Path) -> Self {
-        let mut child =
-            computer.command(&["mcp", "--nmap", nmap.to_str().unwrap()]).spawn().unwrap();
-        let (send, messages) = channel();
-        let stdout = child.stdout.take().unwrap();
-        thread::spawn(move || {
-            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-                // Anything else on standard output would break the connection.
-                let message = serde_json::from_str(&line)
-                    .unwrap_or_else(|_| panic!("not a protocol message: {line}"));
-                if send.send(message).is_err() {
-                    return;
-                }
-            }
-        });
-        let stdin = child.stdin.take();
-        let mut app = Self { child, stdin, messages, next_id: 0, hello: Value::Null };
-        let client = json!({"name": "Test App", "version": "1"});
-        app.hello = app.request(
-            "initialize",
-            json!({"protocolVersion": protocol, "capabilities": {}, "clientInfo": client}),
-        );
-        app.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
-        app
-    }
-
-    fn send(&mut self, message: Value) {
-        writeln!(self.stdin.as_mut().unwrap(), "{message}").unwrap();
-    }
-
-    fn request(&mut self, method: &str, params: Value) -> Value {
-        self.next_id += 1;
-        let id = self.next_id;
-        self.send(json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}));
-        loop {
-            let mut message = self.messages.recv_timeout(Duration::from_secs(60)).unwrap();
-            if message["id"] == id {
-                assert!(message["error"].is_null(), "{method}: {message}");
-                return message["result"].take();
-            }
-        }
-    }
-
-    /// The tool's structured result, or the message it failed with.
-    fn call(&mut self, tool: &str, arguments: Value) -> Result<Value, String> {
-        let mut result = self.request("tools/call", json!({"name": tool, "arguments": arguments}));
-        let text = result["content"][0]["text"].as_str().unwrap().to_owned();
-        if result["isError"] == true {
-            return Err(text);
-        }
-        // Apps that don't read structured results get the same thing as text.
-        let structured = result["structuredContent"].take();
-        assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), structured);
-        Ok(structured)
-    }
-
-    fn draft(&mut self, name: &str, targets: &[&str]) -> Value {
-        let arguments = json!({"assessment": name, "owner": "Prakhar", "targets": targets});
-        self.call("sentinel_rt_draft_scope", arguments).unwrap()
-    }
-
-    fn start(&mut self, target: &str) -> Result<Value, String> {
-        self.call("sentinel_rt_start_scan", json!({"assessment": "lab", "target": target}))
-    }
-
-    fn result(&mut self, scan: &str, wait: u32) -> Value {
-        let arguments = json!({"assessment": "lab", "scan": scan, "wait_seconds": wait});
-        self.call("sentinel_rt_scan_result", arguments).unwrap()
-    }
-
-    /// Closes the connection, as an app does when it quits.
-    fn disconnect(mut self) {
-        drop(self.stdin.take());
-        let deadline = Instant::now() + Duration::from_secs(10);
-        while self.child.try_wait().unwrap().is_none() {
-            assert!(Instant::now() < deadline, "still running after the app disconnected");
-            thread::sleep(Duration::from_millis(20));
-        }
-    }
-}
-
-impl Drop for App {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
 
 const FOLDER: &str = "Sentinel-RT";
 
@@ -146,11 +41,20 @@ fn the_tools_are_exactly_these_and_none_makes_a_persons_decision() {
         names,
         [
             "sentinel_rt_audit_log",
+            "sentinel_rt_checkup_result",
+            "sentinel_rt_compare",
             "sentinel_rt_draft_scope",
+            "sentinel_rt_find_events",
+            "sentinel_rt_firewall_test",
+            "sentinel_rt_open_report",
+            "sentinel_rt_read_checkup",
             "sentinel_rt_scan_result",
+            "sentinel_rt_start_checkup",
             "sentinel_rt_start_scan",
             "sentinel_rt_status",
             "sentinel_rt_stop",
+            "sentinel_rt_test_result",
+            "sentinel_rt_website_check",
         ]
     );
     for tool in tools {
@@ -160,7 +64,10 @@ fn the_tools_are_exactly_these_and_none_makes_a_persons_decision() {
         assert!(tool["annotations"]["readOnlyHint"].is_boolean(), "{name}");
         assert_eq!(tool["inputSchema"]["type"], "object", "{name}");
     }
-    assert!(app.hello["instructions"].as_str().unwrap().contains("sign"));
+    let instructions = app.hello["instructions"].as_str().unwrap();
+    assert!(instructions.contains("sign") && instructions.contains("changes nothing"));
+    // Claude Code shows an AI only the first 2 KB of this.
+    assert!(instructions.len() < 2048, "{}", instructions.len());
     assert_eq!(app.hello["serverInfo"]["name"], "sentinel-rt");
 }
 
@@ -170,11 +77,15 @@ fn every_input_has_a_single_type() {
     let computer = Computer::new();
     let mut app = App::connect(&computer);
     for tool in app.request("tools/list", json!({}))["tools"].as_array().unwrap() {
+        // Nor one that refers to another place.
+        assert!(!tool["inputSchema"].to_string().contains("$ref"), "{}", tool["name"]);
         let Some(properties) = tool["inputSchema"]["properties"].as_object() else { continue };
         for (name, input) in properties {
             let single = input["type"].as_str().is_some_and(|t| t != "null");
             assert!(single, "{} {name}: {input}", tool["name"]);
             assert!(input.get("default").is_none(), "{} {name}: {input}", tool["name"]);
+            let nothing = input["enum"].as_array().is_some_and(|all| all.contains(&Value::Null));
+            assert!(!nothing, "{} {name}: {input}", tool["name"]);
             assert!(input["description"].is_string(), "{} {name}: {input}", tool["name"]);
         }
     }
@@ -207,7 +118,7 @@ fn the_bundle_describes_the_same_tools_and_version() {
 fn older_apps_can_connect() {
     let computer = Computer::new();
     let mut app = App::open(&computer, "2024-11-05", &fake_nmap());
-    assert_eq!(app.request("tools/list", json!({}))["tools"].as_array().unwrap().len(), 6);
+    assert_eq!(app.request("tools/list", json!({}))["tools"].as_array().unwrap().len(), 15);
 }
 
 // ---- Status
@@ -219,7 +130,8 @@ fn looking_changes_nothing() {
     let status = app.call("sentinel_rt_status", json!({})).unwrap();
     assert_eq!(status["nmap"], "0.0-fake");
     assert_eq!(status["emergency_stop"], false);
-    assert_eq!(status["assessments"], json!([]));
+    assert_eq!(status["port_scans"], "ready");
+    assert_eq!((&status["checkups"], &status["assessments"]), (&json!([]), &json!([])));
     assert_eq!(status["audit_log"], "nothing recorded yet");
     let error = app.call("sentinel_rt_audit_log", json!({})).unwrap_err();
     assert!(error.contains("nothing has been recorded yet"), "{error}");
@@ -259,7 +171,7 @@ fn without_nmap_the_advice_starts_with_work_computers() {
     let mut app = App::open(&computer, "2025-06-18", Path::new("no-such-nmap"));
     let status = app.call("sentinel_rt_status", json!({})).unwrap();
     assert_eq!(status["nmap"], Value::Null);
-    let advice = status["next_step"].as_str().unwrap();
+    let advice = status["port_scans"].as_str().unwrap();
     let work = advice.find("work computer").unwrap_or_else(|| panic!("{advice}"));
     assert!(work < advice.find("https://nmap.org/download").unwrap(), "{advice}");
 }
@@ -300,7 +212,8 @@ fn drafting_returns_what_the_user_must_read_and_run() {
         )
         .unwrap();
     assert_eq!(draft["window_utc"], "2027-01-10T10:00:00Z to 2027-01-10T12:00:00Z");
-    assert_eq!(draft["limits_per_scan"], "at most 10 minutes, 50 probes a second, 5 at once");
+    assert_eq!(draft["tests"], "port scan");
+    assert_eq!(draft["limits_per_test"], "at most 10 minutes, 50 probes a second, 5 at once");
     assert!(draft["warnings"][0].as_str().unwrap().contains("on the public internet"));
     let command = draft["sign_command"].as_str().unwrap();
     assert!(command.contains("sign") && command.contains("lab"), "{command}");
@@ -472,6 +385,90 @@ fn asking_for_a_scan_that_never_ran_is_an_error() {
     let arguments = json!({"assessment": "lab", "scan": "scan-7"});
     let error = app.call("sentinel_rt_scan_result", arguments).unwrap_err();
     assert!(error.contains("no scan-7"), "{error}");
+}
+
+// ---- The firewall test and the website check
+
+/// An app on a computer where `lab` allows one of the small tests on `target`.
+fn ready_for(test: &str, target: &str) -> (Computer, App) {
+    let computer = Computer::new();
+    let mut app = App::connect(&computer);
+    let arguments =
+        json!({"assessment": "lab", "owner": "Prakhar", "targets": [target], "tests": [test]});
+    app.call("sentinel_rt_draft_scope", arguments).unwrap();
+    computer.sign(&format!("{FOLDER}/lab"));
+    (computer, app)
+}
+
+#[test]
+fn a_firewall_can_be_tested() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let (_computer, mut app) = ready_for("firewall_test", "127.0.0.1");
+    let arguments = json!({"assessment": "lab", "blocked": [port]});
+    let tested = app.call("sentinel_rt_firewall_test", arguments).unwrap();
+    assert_eq!((&tested["status"], &tested["test"]), (&json!("finished"), &json!("firewall-1")));
+    assert_eq!(tested["result"]["tried"][0]["verdict"], "not_as_expected", "{tested}");
+    assert!(tested["notes"][0].as_str().unwrap().contains("this computer itself"), "{tested}");
+    // It can be read again, and status knows of it.
+    let again = json!({"assessment": "lab", "test": "firewall-1"});
+    assert_eq!(app.call("sentinel_rt_test_result", again).unwrap(), tested);
+    let status = app.call("sentinel_rt_status", json!({})).unwrap();
+    assert_eq!(status["assessments"][0]["results"], json!(["firewall-1"]));
+    assert_eq!(status["assessments"][0]["tests"], "firewall test");
+}
+
+#[test]
+fn a_website_can_be_checked() {
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let (_computer, mut app) = ready_for("website_check", "localhost");
+    let arguments = json!({"assessment": "lab", "port": port});
+    let tested = app.call("sentinel_rt_website_check", arguments).unwrap();
+    assert_eq!(tested["test"], "website-1");
+    assert_eq!(tested["result"]["findings"][0]["id"], "WEB-01", "{tested}");
+}
+
+#[test]
+fn a_small_test_needs_its_own_signature_too() {
+    let (_computer, mut app) = ready(&["127.0.0.1"]); // for a port scan only
+    for (tool, arguments) in [
+        ("sentinel_rt_firewall_test", json!({"assessment": "lab", "open": ["443"]})),
+        ("sentinel_rt_website_check", json!({"assessment": "lab"})),
+    ] {
+        let error = app.call(tool, arguments).unwrap_err();
+        assert!(error.contains("DENIED") && error.contains("kind of test"), "{tool}: {error}");
+    }
+    let (_computer, mut app) = ready_for("firewall_test", "127.0.0.1");
+    let error = app.start("127.0.0.1").unwrap_err();
+    assert!(error.contains("DENIED"), "{error}");
+}
+
+/// An app would give up waiting, and nobody would hear of the result.
+#[test]
+fn a_firewall_test_that_takes_too_long_is_not_started() {
+    let computer = Computer::new();
+    let mut app = App::connect(&computer);
+    let arguments = json!({"assessment": "lab", "owner": "Me", "targets": ["127.0.0.1"],
+        "tests": ["firewall_test"], "max_parallel": 1});
+    app.call("sentinel_rt_draft_scope", arguments).unwrap();
+    computer.sign(&format!("{FOLDER}/lab"));
+    let many: Vec<_> = (1000..1040).map(|port| port.to_string()).collect();
+    let arguments = json!({"assessment": "lab", "blocked": many});
+    let error = app.call("sentinel_rt_firewall_test", arguments).unwrap_err();
+    assert!(error.contains("fewer ports"), "{error}");
+}
+
+#[test]
+fn a_test_name_cannot_leave_the_folder() {
+    let (_computer, mut app) = ready_for("firewall_test", "127.0.0.1");
+    for test in ["firewall-../../x", "website-", "keys", "", "firewall-1/../scope", "scan-1"] {
+        let arguments = json!({"assessment": "lab", "test": test});
+        let error = app.call("sentinel_rt_test_result", arguments).unwrap_err();
+        assert!(error.contains("such as firewall-1"), "{test:?}: {error}");
+    }
+    let arguments = json!({"assessment": "lab", "test": "website-7"});
+    let error = app.call("sentinel_rt_test_result", arguments).unwrap_err();
+    assert!(error.contains("no website-7"), "{error}");
 }
 
 // ---- Stopping
