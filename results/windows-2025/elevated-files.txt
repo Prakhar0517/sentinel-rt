@@ -1,0 +1,26 @@
+﻿C:\Try\done.txt  BUILTIN\Administrators
+C:\Try\drive.py  BUILTIN\Administrators
+C:\Try\elevated-asker-admin.txt  runnervm8z2it\asker
+C:\Try\elevated-files.txt  BUILTIN\Administrators
+C:\Try\elevated-plain-admin.txt  runnervm8z2it\plain
+C:\Try\elevated-plain-no.txt  runnervm8z2it\plain
+C:\Try\sentinel.exe  BUILTIN\Administrators
+C:\Try\start.ps1  BUILTIN\Administrators
+C:\Try\Asha O'Neil asker admin\checkups\names.json  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\checkups\save.lock  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm8z2it-2027-01-01-2250\checkup.json  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm8z2it-2027-01-01-2250\for-claude.md  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\checkups\runnervm8z2it-2027-01-01-2250\report.html  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\state\audit.jsonl  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\state\audit.jsonl.lock  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\state\keys\approval.key  runnervm8z2it\asker
+C:\Try\Asha O'Neil asker admin\state\keys\authorization.key  runnervm8z2it\asker
+C:\Try\Asha O'Neil plain no\checkups\names.json  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\checkups\save.lock  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm8z2it-2027-01-01-2251\checkup.json  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm8z2it-2027-01-01-2251\for-claude.md  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\checkups\runnervm8z2it-2027-01-01-2251\report.html  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\state\audit.jsonl  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\state\audit.jsonl.lock  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\state\keys\approval.key  runnervm8z2it\plain
+C:\Try\Asha O'Neil plain no\state\keys\authorization.key  runnervm8z2it\plain
